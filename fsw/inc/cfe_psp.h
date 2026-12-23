@@ -53,6 +53,7 @@
 #include "cfe_psp_eepromaccess_api.h"
 #include "cfe_psp_error.h"
 #include "cfe_psp_exception_api.h"
+#include "cfe_psp_hrt_api.h"
 #include "cfe_psp_id_api.h"
 #include "cfe_psp_memaccess_api.h"
 #include "cfe_psp_memrange_api.h"

@@ -3,6 +3,7 @@
 
 soft_timebase
 timebase_posix_clock
+hrt_soft_osal
 eeprom_mmap_file
 port_notimpl
 iodriver

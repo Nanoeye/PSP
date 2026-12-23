@@ -14,6 +14,8 @@ add_library(ut_psp_api_stubs
     src/cfe_psp_exception_api_stubs.c
     src/cfe_psp_exceptionstorage_api_stubs.c
     src/cfe_psp_globaldata_stubs.c
+    src/cfe_psp_hrt_api_handlers.c
+    src/cfe_psp_hrt_api_stubs.c
     src/cfe_psp_id_api_handlers.c
     src/cfe_psp_id_api_stubs.c
     src/cfe_psp_memaccess_api_handlers.c
