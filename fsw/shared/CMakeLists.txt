@@ -33,7 +33,7 @@ add_library(psp-${CFE_PSP_TARGETNAME}-shared OBJECT
     ${PSP_SHARED_SRCLIST}
 )
 
-target_compile_definitions(psp-${CFE_SYSTEM_PSPNAME}-shared PRIVATE
+target_compile_definitions(psp-${CFE_PSP_TARGETNAME}-shared PRIVATE
     $<TARGET_PROPERTY:psp_module_api,INTERFACE_COMPILE_DEFINITIONS>
 )
 

@@ -31,6 +31,10 @@ include_directories(${PSPCOVERAGE_SOURCE_DIR}/ut-stubs/inc)
 add_subdirectory(ut-stubs)
 add_subdirectory(modules)
 
+add_executable(coverage-psp-time shared/src/coveragetest-cfe-psp-time.c)
+target_link_libraries(coverage-psp-time PRIVATE psp_module_api)
+add_test(NAME coverage-psp-time COMMAND coverage-psp-time)
+
 # Build targets for each of the indicated PSPs
 foreach(SETNAME ${PSPCOVERAGE_TARGETS})
     add_subdirectory(${SETNAME})

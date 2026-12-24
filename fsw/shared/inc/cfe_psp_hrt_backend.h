@@ -13,39 +13,57 @@ extern "C" {
 
 typedef struct
 {
-    /** Initialize underlying timer hardware or software thread resources. */
+    /** Initialize underlying timer hardware or software timer entry. */
     int32 (*Init)(void);
 
-    /** Read monotonic time in microseconds. */
-    CFE_PSP_HRT_Time_t (*GetTimeUs)(void);
+    /** Optional: stop timer/worker and release backend resources. */
+    void (*Deinit)(void);
 
     /**
      * Program the next trigger deadline (absolute microseconds).
-     * Passing 0 disarms the timer. Called while Lock() is held.
+     * Passing 0 disarms the timer (when IntervalMaxUs == 0).
+     * Invoked while Lock() is held.
      */
     void (*ScheduleNext)(CFE_PSP_HRT_Time_t deadline_us);
 
-    /** Enter nestable critical section (IRQ lock or recursive mutex). */
+    /** Enter nestable critical section (IRQ disable on ISR backends, recursive lock on thread backends). */
     uintptr_t (*Lock)(void);
 
     /** Exit critical section with state returned by Lock(). */
     void (*Unlock)(uintptr_t state);
 
-    /** True if backend invokes CFE_PSP_HRT_TimerCallback() in ISR context. */
+    /** Optional multi-node delayed work queue hooks (implemented by hrt_soft_osal). */
+    int32 (*WorkQueueInit)(void);
+    int32 (*WorkQueue)(CFE_PSP_HRT_Work_t *work, CFE_PSP_HRT_Worker_t worker, void *arg, uint32 delay_us);
+    void  (*WorkCancel)(CFE_PSP_HRT_Work_t *work);
+
+    /** Minimum scheduling lead time in microseconds (e.g. 50 us on STM32/POSIX). */
+    uint32 IntervalMinUs;
+
+    /**
+     * Maximum scheduling horizon in microseconds:
+     * - 50000 us on 16-bit STM32 timers (prevents counter wrap without base_time update)
+     * - 50000000 us on POSIX / hrt_soft_osal (matches PX4 POSIX HRT_INTERVAL_MAX)
+     * - 0 to disarm timer completely when callout queue is empty (matches Zephyr k_timer_stop)
+     */
+    uint32 IntervalMaxUs;
+
+    /**
+     * True if TimerCallback executes in hardware/kernel ISR context (unlocks IRQs around callout);
+     * False if TimerCallback executes in thread context with a recursive lock (holds lock across callout,
+     * matching PX4 POSIX drv_hrt.cpp).
+     */
     bool IsIsrContext;
 } CFE_PSP_HRT_Backend_t;
 
 /**
  * @brief Register the active platform HRT backend.
- *
- * Typically invoked by a PSP module's Init() function (e.g. hrt_soft_osal).
  */
 int32 CFE_PSP_HRT_RegisterBackend(const CFE_PSP_HRT_Backend_t *backend);
 
 /**
- * @brief Dispatch all expired callouts and reprogram the next deadline.
- *
- * Called by the backend from its timer ISR or high-priority timer thread.
+ * @brief Execute one HRT timer tick: update per-tick latency histogram, invoke
+ *        all expired callouts, and reschedule the next deadline.
  */
 void CFE_PSP_HRT_TimerCallback(void);
 

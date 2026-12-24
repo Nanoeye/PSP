@@ -41,6 +41,10 @@
 
 #include "cfe_psp_error.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /******************************************************************************
  MACRO DEFINITIONS
  ******************************************************************************/
@@ -74,9 +78,74 @@
  *
  * @sa CFE_PSP_Get_Timebase()
  *
+ * @note On interrupt-capable targets this read must be nonblocking and
+ *       return a coherent sample even when called from an ISR.
+ *
  * @param[out] LocalTime Value of PSP tick counter as OS_time_t
  */
 void CFE_PSP_GetTime(OS_time_t *LocalTime);
+
+/*--------------------------------------------------------------------------------------*/
+/**
+ * @brief Read the monotonic platform clock in microseconds
+ *
+ * Samples the platform clock using CFE_PSP_GetTime() and converts the
+ * result to whole microseconds. The epoch is platform dependent and
+ * typically corresponds to system boot time.
+ *
+ * @note This function can be used as soon as the platform timebase is
+ * initialized. HRT initialization is not required. Consecutive samples
+ * may return the same value.
+ *
+ * @sa CFE_PSP_GetTime()
+ * @sa CFE_PSP_GetElapsedTime()
+ *
+ * @return Microseconds since the platform epoch, or zero if the converted
+ * value is negative.
+ */
+static inline uint64 CFE_PSP_GetAbsoluteTime(void)
+{
+    OS_time_t now = {0};
+    int64     us;
+
+    CFE_PSP_GetTime(&now);
+    us = OS_TimeGetTotalMicroseconds(now);
+    return (us > 0) ? (uint64)us : 0;
+}
+
+/*--------------------------------------------------------------------------------------*/
+/**
+ * @brief Compute the elapsed time since a platform timestamp
+ *
+ * Reads the current platform time using CFE_PSP_GetAbsoluteTime() and
+ * subtracts the timestamp supplied by the caller. Both timestamps must
+ * refer to the same time domain.
+ *
+ * @note This function is intended for task context only. The caller must
+ * synchronize access to the timestamp if another task or an interrupt
+ * service routine can update it concurrently.
+ *
+ * @sa CFE_PSP_GetAbsoluteTime()
+ *
+ * @param[in] then Pointer to a previous platform timestamp in microseconds
+ *
+ * @return Elapsed time in microseconds, or zero if @p then is NULL or
+ * the supplied timestamp is later than the current platform time.
+ */
+static inline uint64 CFE_PSP_GetElapsedTime(const uint64 *then)
+{
+    uint64 past;
+    uint64 now;
+
+    if (then == NULL)
+    {
+        return 0;
+    }
+
+    past = *then;
+    now  = CFE_PSP_GetAbsoluteTime();
+    return (now >= past) ? now - past : 0;
+}
 
 /*--------------------------------------------------------------------------------------*/
 /**
@@ -133,5 +202,9 @@ uint32 CFE_PSP_GetTimerLow32Rollover(void);
  * @param[out] Tbl Buffer to hold the lower 32 bits of a 64-bit tick counter
  */
 void CFE_PSP_Get_Timebase(uint32 *Tbu, uint32 *Tbl);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
