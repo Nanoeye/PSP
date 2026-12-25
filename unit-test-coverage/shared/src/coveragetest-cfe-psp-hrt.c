@@ -1,5 +1,5 @@
-/** @file Deterministic white-box coverage tests for cfe_psp_hrt_core.c dual latency histograms */
-#include "cfe_psp_hrt_backend.h"
+/** @file Deterministic white-box coverage tests for hrt_posix_soft direct CFE_PSP_HRT_* implementation */
+#include "cfe_psp_hrt_api.h"
 #include "cfe_psp_timertick_api.h"
 #include <stdio.h>
 #include <string.h>
@@ -14,54 +14,172 @@
         }                                                                     \
     } while (0)
 
-static uint64 g_fake_now_us        = 0ULL;
-static uint64 g_scheduled_deadline = 0ULL;
-static uint32 g_schedule_calls     = 0U;
-static uint32 g_lock_depth         = 0U;
-static uint32 g_lock_acquires      = 0U;
+static uint64 g_fake_now_us    = 0ULL;
+static uint32 g_lock_depth     = 0U;
+static uint32 g_last_wait_ms   = 0U;
+static uint32 g_callout_hits   = 0U;
+static uint32 g_work_hits      = 0U;
+static uint32 g_signal_count   = 0U;
+static osal_id_t g_fake_task   = {1U};
+static osal_id_t g_fake_other  = {2U};
+static osal_id_t g_curr_task   = {2U};
 
 void CFE_PSP_GetTime(OS_time_t *now)
 {
     *now = OS_TimeFromTotalMicroseconds((int64)g_fake_now_us);
 }
 
-static int32 mock_init(void)
+int32 OS_MutSemCreate(osal_id_t *sem_id, const char *sem_name, uint32 options)
 {
-    return CFE_PSP_SUCCESS;
+    (void)sem_name;
+    (void)options;
+    *sem_id = (osal_id_t){10U};
+    return OS_SUCCESS;
 }
 
-static void mock_deinit(void)
+int32 OS_MutSemDelete(osal_id_t sem_id)
 {
+    (void)sem_id;
+    return OS_SUCCESS;
 }
 
-static void mock_schedule_next(CFE_PSP_HRT_Time_t deadline_us)
+int32 OS_MutSemTake(osal_id_t sem_id)
 {
-    /* Must always be called under backend Lock */
-    if (g_lock_depth > 0U)
-    {
-        g_scheduled_deadline = deadline_us;
-        g_schedule_calls++;
-    }
-}
-
-static uintptr_t mock_lock(void)
-{
+    (void)sem_id;
     g_lock_depth++;
-    g_lock_acquires++;
-    return 0x5AU;
+    return OS_SUCCESS;
 }
 
-static void mock_unlock(uintptr_t state)
+int32 OS_MutSemGive(osal_id_t sem_id)
 {
-    if (state == 0x5AU && g_lock_depth > 0U)
+    (void)sem_id;
+    if (g_lock_depth > 0U)
     {
         g_lock_depth--;
     }
+    return OS_SUCCESS;
 }
+
+int32 OS_BinSemCreate(osal_id_t *sem_id, const char *sem_name, uint32 sem_initial_value, uint32 options)
+{
+    (void)sem_name;
+    (void)sem_initial_value;
+    (void)options;
+    *sem_id = (osal_id_t){20U};
+    return OS_SUCCESS;
+}
+
+int32 OS_BinSemDelete(osal_id_t sem_id)
+{
+    (void)sem_id;
+    return OS_SUCCESS;
+}
+
+int32 OS_BinSemGive(osal_id_t sem_id)
+{
+    (void)sem_id;
+    g_signal_count++;
+    return OS_SUCCESS;
+}
+
+int32 OS_BinSemTake(osal_id_t sem_id)
+{
+    (void)sem_id;
+    return OS_SUCCESS;
+}
+
+int32 OS_BinSemTimedWait(osal_id_t sem_id, uint32 msecs)
+{
+    (void)sem_id;
+    g_last_wait_ms = msecs;
+    return OS_SEM_TIMEOUT;
+}
+
+int32 OS_CondVarCreate(osal_id_t *condvar_id, const char *condvar_name, uint32 options)
+{
+    (void)condvar_id;
+    (void)condvar_name;
+    (void)options;
+    return OS_ERROR; /* Force portable OS_BinSem fallback for deterministic mock */
+}
+
+int32 OS_CondVarDelete(osal_id_t condvar_id)
+{
+    (void)condvar_id;
+    return OS_SUCCESS;
+}
+
+int32 OS_CondVarLock(osal_id_t condvar_id)
+{
+    (void)condvar_id;
+    return OS_SUCCESS;
+}
+
+int32 OS_CondVarUnlock(osal_id_t condvar_id)
+{
+    (void)condvar_id;
+    return OS_SUCCESS;
+}
+
+int32 OS_CondVarSignal(osal_id_t condvar_id)
+{
+    (void)condvar_id;
+    return OS_SUCCESS;
+}
+
+int32 OS_CondVarTimedWait(osal_id_t condvar_id, const OS_time_t *abs_wakeup_time)
+{
+    (void)condvar_id;
+    (void)abs_wakeup_time;
+    return OS_SEM_TIMEOUT;
+}
+
+int32 OS_GetLocalTime(OS_time_t *time_struct)
+{
+    *time_struct = OS_TimeFromTotalMicroseconds((int64)g_fake_now_us);
+    return OS_SUCCESS;
+}
+
+int32 OS_TaskCreate(osal_id_t      *task_id,
+                    const char     *task_name,
+                    osal_task_entry function_pointer,
+                    osal_stackptr_t stack_pointer,
+                    size_t          stack_size,
+                    osal_priority_t priority,
+                    uint32          flags)
+{
+    (void)task_name;
+    (void)function_pointer;
+    (void)stack_pointer;
+    (void)stack_size;
+    (void)priority;
+    (void)flags;
+    *task_id = g_fake_task;
+    return OS_SUCCESS;
+}
+
+osal_id_t OS_TaskGetId(void)
+{
+    return g_curr_task;
+}
+
+#undef PSP_HRT_SOFT_USE_POSIX_COND
+#include "cfe_psp_hrt_posix_soft.c"
 
 static void cb_advance_clock(void *arg)
 {
     uint64 *burn_us = (uint64 *)arg;
+    g_callout_hits++;
+    if (burn_us != NULL)
+    {
+        g_fake_now_us += *burn_us;
+    }
+}
+
+static void work_cb(void *arg)
+{
+    uint64 *burn_us = (uint64 *)arg;
+    g_work_hits++;
     if (burn_us != NULL)
     {
         g_fake_now_us += *burn_us;
@@ -70,86 +188,57 @@ static void cb_advance_clock(void *arg)
 
 int main(void)
 {
-    CFE_PSP_HRT_Backend_t     backend;
     CFE_PSP_LatencySnapshot_t tick_snap;
     CFE_PSP_LatencySnapshot_t call_snap;
     CFE_PSP_HRT_Call_t        c1;
     CFE_PSP_HRT_Call_t        c2;
     CFE_PSP_HRT_Call_t        c3_null;
+    CFE_PSP_HRT_Work_t        w1;
     uint64                    burn1_us = 35ULL;
     uint64                    burn2_us = 0ULL;
 
-    memset(&backend, 0, sizeof(backend));
-    backend.Init          = mock_init;
-    backend.Deinit        = mock_deinit;
-    backend.ScheduleNext  = mock_schedule_next;
-    backend.Lock          = mock_lock;
-    backend.Unlock        = mock_unlock;
-    backend.IntervalMinUs = 50U;
-    backend.IntervalMaxUs = 50000U;
-    backend.IsIsrContext  = true;
+    hrt_posix_soft_Init(0U);
 
-    /* 1. Pre-registration / pre-init validation */
+    /* 1. Pre-init validation */
     CHECK(CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LATENCY_TICK, NULL) == CFE_PSP_INVALID_POINTER);
     CHECK(CFE_PSP_HRT_GetLatencySnapshot((CFE_PSP_HRT_LatencySource_t)99, &tick_snap) == CFE_PSP_ERROR);
-    CHECK(CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LATENCY_TICK, &tick_snap) == CFE_PSP_ERROR_NOT_IMPLEMENTED);
-    CHECK(CFE_PSP_HRT_ResetLatency((CFE_PSP_HRT_LatencySource_t)99) == CFE_PSP_ERROR);
-    CHECK(CFE_PSP_HRT_ResetLatency(CFE_PSP_HRT_LATENCY_TICK) == CFE_PSP_ERROR_NOT_IMPLEMENTED);
-    CHECK(CFE_PSP_HRT_ResetAllLatency() == CFE_PSP_ERROR_NOT_IMPLEMENTED);
-
-    CHECK(CFE_PSP_HRT_RegisterBackend(&backend) == CFE_PSP_SUCCESS);
     CHECK(CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LATENCY_TICK, &tick_snap) == CFE_PSP_ERROR);
+    CHECK(CFE_PSP_HRT_ResetLatency((CFE_PSP_HRT_LatencySource_t)99) == CFE_PSP_ERROR);
     CHECK(CFE_PSP_HRT_ResetLatency(CFE_PSP_HRT_LATENCY_TICK) == CFE_PSP_ERROR);
     CHECK(CFE_PSP_HRT_ResetAllLatency() == CFE_PSP_ERROR);
 
     g_fake_now_us = 1000ULL;
+    g_curr_task   = g_fake_other;
     CHECK(CFE_PSP_HRT_Init() == CFE_PSP_SUCCESS);
+    CHECK(CFE_PSP_HRT_WorkQueueInit() == CFE_PSP_SUCCESS); /* Idempotent */
 
-    /* 2. Unscheduled boot ISR (baseline == 0) & subsequent empty-queue IntervalMaxUs keepalive tick
-     * must NOT pollute either Tick or Callout histogram! */
-    CFE_PSP_HRT_TimerCallbackAt(1000ULL);
-    CHECK(g_scheduled_deadline == 51000ULL); /* IntervalMaxUs rollover scheduled */
-
-    g_fake_now_us = 51025ULL;
-    CFE_PSP_HRT_TimerCallbackAt(51025ULL); /* Empty-queue keepalive fires 25 us late */
-
+    /* 2. Empty queue process must not record TICK or CALLOUT samples */
+    hrt_work_process();
     CHECK(CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LATENCY_TICK, &tick_snap) == CFE_PSP_SUCCESS);
     CHECK(CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LATENCY_CALLOUT, &call_snap) == CFE_PSP_SUCCESS);
     CHECK(tick_snap.total_samples == 0ULL);
     CHECK(call_snap.total_samples == 0ULL);
 
-    /* 3. Cancel head entry returning queue to empty must clear baseline so idle tick is skipped */
-    g_fake_now_us = 60000ULL;
-    CFE_PSP_HRT_CallInit(&c1);
-    CFE_PSP_HRT_CallAt(&c1, 61000ULL, cb_advance_clock, &burn2_us);
-    CHECK(g_scheduled_deadline == 61000ULL);
-    CFE_PSP_HRT_Cancel(&c1);
-    CHECK(g_scheduled_deadline == 110000ULL); /* Back to IntervalMaxUs keepalive */
-
-    g_fake_now_us = 110015ULL;
-    CFE_PSP_HRT_TimerCallbackAt(110015ULL);
-    CHECK(CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LATENCY_TICK, &tick_snap) == CFE_PSP_SUCCESS);
-    CHECK(tick_snap.total_samples == 0ULL);
-
-    /* 4. Multi-callout single tick:
-     *    - Three entries scheduled at deadline = 200000 us (c1 burns 35 us, c2 burns 0 us, c3 has NULL callout)
-     *    - ISR arrives 4 us late at actual_us = 200004, while clock inside ISR starts at 200006:
-     *      * Tick histogram: 1 sample of (200004 - 200000) = 4 us -> bucket 2 (<= 5 us)
-     *      * Callout #1 (c1): dequeued at 200006 -> latency 6 us -> bucket 3 (<= 10 us), advances clock by 35 us to 200041
-     *      * Callout #2 (c2): dequeued at 200041 -> latency 41 us -> bucket 5 (<= 50 us)
-     *      * Callout #3 (c3_null, callout == NULL): dequeued at 200041 -> latency 41 us -> bucket 5 (<= 50 us)
-     */
+    /* 3. Schedule 3 callouts at 200000 us and verify deadline baseline is set on wkr_hrt */
     g_fake_now_us = 199000ULL;
+    g_curr_task   = g_fake_task; /* Avoid bumping wakeup_seq during enqueue */
     CFE_PSP_HRT_CallInit(&c1);
     CFE_PSP_HRT_CallInit(&c2);
     CFE_PSP_HRT_CallInit(&c3_null);
     CFE_PSP_HRT_CallAt(&c1, 200000ULL, cb_advance_clock, &burn1_us);
     CFE_PSP_HRT_CallAt(&c2, 200000ULL, cb_advance_clock, &burn2_us);
     CFE_PSP_HRT_CallAt(&c3_null, 200000ULL, NULL, NULL);
-    CHECK(g_scheduled_deadline == 200000ULL);
 
-    g_fake_now_us = 200006ULL;
-    CFE_PSP_HRT_TimerCallbackAt(200004ULL);
+    hrt_work_process();
+    CHECK(g_hrt_soft.latency_baseline == 200000ULL);
+    CHECK(g_last_wait_ms == 1U);
+
+    /* Wake up 4 us late: TICK = 4 us; c1 = 4 us (+35 burn); c2 = 39 us; c3_null = 39 us */
+    g_fake_now_us = 200004ULL;
+    hrt_work_process();
+
+    CHECK(g_callout_hits == 2U);
+    CHECK(CFE_PSP_HRT_Called(&c3_null) == true);
 
     CHECK(CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LATENCY_TICK, &tick_snap) == CFE_PSP_SUCCESS);
     CHECK(tick_snap.total_samples == 1ULL);
@@ -158,40 +247,44 @@ int main(void)
 
     CHECK(CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LATENCY_CALLOUT, &call_snap) == CFE_PSP_SUCCESS);
     CHECK(call_snap.total_samples == 3ULL);
-    CHECK(call_snap.counters[3] == 1U); /* 6 us <= 10 us */
-    CHECK(call_snap.counters[5] == 2U); /* two 41 us <= 50 us */
-    CHECK(call_snap.max_latency_us == 41ULL);
-    CHECK(CFE_PSP_HRT_Called(&c3_null) == true);
+    CHECK(call_snap.counters[2] == 1U); /* c1: 4 us <= 5 us */
+    CHECK(call_snap.counters[5] == 2U); /* c2 & c3_null: 39 us <= 50 us */
+    CHECK(call_snap.max_latency_us == 39ULL);
 
-    /* 5. Early wakeup (actual_us < baseline) clamps to 0 us (no uint16 underflow!)
-     *    and >65535 us delay (65537 us) lands in overflow bucket [8] (no uint16 wraparound!) */
+    /* 4. Delayed WorkQueue scheduling & execution */
     g_fake_now_us = 300000ULL;
-    CFE_PSP_HRT_CallAt(&c1, 301000ULL, cb_advance_clock, &burn2_us);
-    CHECK(g_scheduled_deadline == 301000ULL);
+    CHECK(CFE_PSP_HRT_WorkQueue(&w1, work_cb, &burn2_us, 5000U) == CFE_PSP_SUCCESS);
+    hrt_work_process();
+    CHECK(g_hrt_soft.latency_baseline == 305000ULL);
 
-    /* Early wakeup at 300998 (2 us early); callout not yet expired, rescheduled */
-    g_fake_now_us = 300998ULL;
-    CFE_PSP_HRT_TimerCallbackAt(300998ULL);
+    /* Wake up 2 us early -> TICK clamps to 0 us, work not yet due */
+    g_fake_now_us = 304998ULL;
+    hrt_work_process();
+    CHECK(g_work_hits == 0U);
     CHECK(CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LATENCY_TICK, &tick_snap) == CFE_PSP_SUCCESS);
     CHECK(tick_snap.total_samples == 2ULL);
     CHECK(tick_snap.counters[0] == 1U); /* 0 us <= 1 us */
 
-    /* Rescheduled to 300998 + 50 (IntervalMinUs) = 301048; now arrives 65537 us late at 366585! */
-    CHECK(g_scheduled_deadline == 301048ULL);
-    g_fake_now_us = 366585ULL;
-    CFE_PSP_HRT_TimerCallback(); /* Also exercises convenience wrapper */
+    /* Wake up > 65535 us late -> overflow bucket [8] */
+    g_fake_now_us = 370537ULL;
+    hrt_work_process();
+    CHECK(g_work_hits == 1U);
 
     CHECK(CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LATENCY_TICK, &tick_snap) == CFE_PSP_SUCCESS);
     CHECK(tick_snap.total_samples == 3ULL);
-    CHECK(tick_snap.counters[8] == 1U); /* 65537 us > 1000 us overflow bucket */
-    CHECK(tick_snap.max_latency_us == 65537ULL);
+    CHECK(tick_snap.counters[8] == 1U);
 
     CHECK(CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LATENCY_CALLOUT, &call_snap) == CFE_PSP_SUCCESS);
     CHECK(call_snap.total_samples == 4ULL);
-    CHECK(call_snap.counters[8] == 1U); /* 366585 - 301000 = 65585 us > 1000 us */
-    CHECK(call_snap.max_latency_us == 65585ULL);
+    CHECK(call_snap.counters[8] == 1U);
 
-    /* 6. Independent reset of TICK vs CALLOUT, and ResetAllLatency */
+    /* 5. Cancel & Reset */
+    g_fake_now_us = 400000ULL;
+    CFE_PSP_HRT_CallAt(&c1, 410000ULL, cb_advance_clock, &burn2_us);
+    CHECK(CFE_PSP_HRT_Called(&c1) == false);
+    CFE_PSP_HRT_Cancel(&c1);
+    CHECK(CFE_PSP_HRT_Called(&c1) == true);
+
     CHECK(CFE_PSP_HRT_ResetLatency(CFE_PSP_HRT_LATENCY_TICK) == CFE_PSP_SUCCESS);
     CHECK(CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LATENCY_TICK, &tick_snap) == CFE_PSP_SUCCESS);
     CHECK(CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LATENCY_CALLOUT, &call_snap) == CFE_PSP_SUCCESS);

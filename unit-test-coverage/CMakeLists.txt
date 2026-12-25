@@ -45,7 +45,9 @@ add_test(NAME coverage-psp-latency COMMAND coverage-psp-latency)
 add_executable(coverage-psp-hrt
     shared/src/coveragetest-cfe-psp-hrt.c
     ${CFEPSP_SOURCE_DIR}/fsw/shared/src/cfe_psp_latency.c
-    ${CFEPSP_SOURCE_DIR}/fsw/shared/src/cfe_psp_hrt_core.c
+)
+target_include_directories(coverage-psp-hrt PRIVATE
+    ${CFEPSP_SOURCE_DIR}/fsw/modules/hrt_posix_soft
 )
 target_link_libraries(coverage-psp-hrt PRIVATE psp_module_api)
 add_test(NAME coverage-psp-hrt COMMAND coverage-psp-hrt)

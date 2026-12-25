@@ -1,6 +1,6 @@
 ######################################################################
 #
-# CMAKE build recipe for modular PSP component: hrt_soft_osal
+# CMAKE build recipe for modular PSP component: hrt_posix_soft
 #
 ######################################################################
 
@@ -9,8 +9,13 @@ option(PSP_HRT_SOFT_USE_POSIX_COND
     ${UNIX}
 )
 
-add_psp_module(hrt_soft_osal cfe_psp_hrt_soft_osal.c)
+add_psp_module(hrt_posix_soft
+    cfe_psp_hrt_posix_soft.c
+    cfe_psp_hrt_work.c
+)
+
+target_include_directories(hrt_posix_soft PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 if (UNIX AND PSP_HRT_SOFT_USE_POSIX_COND)
-    target_compile_definitions(hrt_soft_osal PRIVATE PSP_HRT_SOFT_USE_POSIX_COND=1)
+    target_compile_definitions(hrt_posix_soft PRIVATE PSP_HRT_SOFT_USE_POSIX_COND=1)
 endif ()
