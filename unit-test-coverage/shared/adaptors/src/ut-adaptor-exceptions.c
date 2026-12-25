@@ -36,18 +36,18 @@
  */
 
 #include "ut-adaptor-exceptions.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_memory.h"
+#include "psp_config.h"
+#include "psp_memory.h"
 
-#define CFE_PSP_MAX_EXCEPTION_ENTRIES        4
-#define CFE_PSP_MAX_EXCEPTION_BACKTRACE_SIZE 16
+#define PSP_MAX_EXCEPTION_ENTRIES        4
+#define PSP_MAX_EXCEPTION_BACKTRACE_SIZE 16
 
 uint32 UT_Get_Exception_MaxEntries(void)
 {
-    return CFE_PSP_MAX_EXCEPTION_ENTRIES;
+    return PSP_MAX_EXCEPTION_ENTRIES;
 }
 
-void UT_Generate_Exception_Context(struct CFE_PSP_Exception_LogData *Buffer, size_t Size)
+void UT_Generate_Exception_Context(struct PSP_Exception_LogData *Buffer, size_t Size)
 {
     size_t i;
     uint8 *Dest = (uint8 *)&Buffer->context_info;
@@ -58,7 +58,7 @@ void UT_Generate_Exception_Context(struct CFE_PSP_Exception_LogData *Buffer, siz
     Buffer->context_size = i;
 }
 
-uint32 UT_Get_Exception_Id(struct CFE_PSP_Exception_LogData *Buffer)
+uint32 UT_Get_Exception_Id(struct PSP_Exception_LogData *Buffer)
 {
     return Buffer->context_id;
 }

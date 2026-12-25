@@ -27,5 +27,5 @@ include_directories(
 add_definitions("-D__PPC__")
 add_definitions("-DMCP750")
 
-set(CFE_PSP_EXPECTED_OSAL_BSPTYPE "generic-vxworks")
+set(PSP_EXPECTED_OSAL_BSPTYPE "generic-vxworks")
 

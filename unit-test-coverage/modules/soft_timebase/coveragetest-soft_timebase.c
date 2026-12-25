@@ -39,9 +39,9 @@
 #include "utstubs.h"
 #include "uttest.h"
 
-#include "cfe_psp.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_module.h"
+#include "psp.h"
+#include "psp_config.h"
+#include "psp_module.h"
 
 extern void soft_timebase_Init(uint32 PspModuleId);
 

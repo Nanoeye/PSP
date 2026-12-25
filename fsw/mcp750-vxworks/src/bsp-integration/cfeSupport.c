@@ -99,7 +99,7 @@ int startCfeCore(char *cfevolume, char *cfepath)
     ** Recreate cFE core path name
     ** This is a kludge to account for the vxWorks XBD volume name
     ** ( CF:0, CF:1, etc )
-    ** This assumes that the CFE_PSP_InitFlashDisk function has been called.
+    ** This assumes that the PSP_InitFlashDisk function has been called.
     */
     snprintf(cfeCorePath, 64, "%s:%d%s", cfevolume, DriveNum, cfepath);
 
@@ -140,14 +140,14 @@ int startCfeCore(char *cfevolume, char *cfepath)
     /*
     ** Lookup the cFE core entry point
     */
-    status = symFindByName(sysSymTbl, "CFE_PSP_Main", &symValue, &symType);
+    status = symFindByName(sysSymTbl, "PSP_Main", &symValue, &symType);
     if (status == ERROR)
     {
-        printf("Cannot locate CFE_PSP_Main symbol, trying OS_BSPMain\n");
+        printf("Cannot locate PSP_Main symbol, trying OS_BSPMain\n");
         status = symFindByName(sysSymTbl, "OS_BSPMain", &symValue, &symType);
         if (status == ERROR)
         {
-            printf("Error: Cannot locate CFE_PSP_Main or OS_BSPMain symbols.\n");
+            printf("Error: Cannot locate PSP_Main or OS_BSPMain symbols.\n");
             return -1;
         }
     }
@@ -176,7 +176,7 @@ int startCfeCore(char *cfevolume, char *cfepath)
 **    Returns -1 for error, or Compact flash device number on success ( 0 or 1 )
 */
 
-int CFE_PSP_InitFlashDisk(void)
+int PSP_InitFlashDisk(void)
 {
     BLK_DEV *ataBlkDev;
     int      Status = 0;
@@ -186,14 +186,14 @@ int CFE_PSP_InitFlashDisk(void)
     int      tempFd;
     char     CompactFlashName[32];
 
-    printf("CFE_PSP: Re-mounting the ATA/FLASH DISK\n");
+    printf("PSP: Re-mounting the ATA/FLASH DISK\n");
 
     /*
     ** Create the Flash disk device
     */
     if ((ataBlkDev = ataDevCreate(0, 0, 0, 0)) == NULL)
     {
-        printf("CFE_PSP: Error Creating flash disk device.\n");
+        printf("PSP: Error Creating flash disk device.\n");
         Status = -1;
     }
     else
@@ -204,7 +204,7 @@ int CFE_PSP_InitFlashDisk(void)
         xbd = xbdBlkDevCreate(ataBlkDev, "CF");
         if (xbd == NULLDEV)
         {
-            printf("CFE_PSP: Error Creating XBD device on ATA/FLASH disk.\n");
+            printf("PSP: Error Creating XBD device on ATA/FLASH disk.\n");
             Status = -1;
         }
         else
@@ -231,12 +231,12 @@ int CFE_PSP_InitFlashDisk(void)
             }
             if (cfNameFound == 1)
             {
-                printf("CFE_PSP: FLASH device initialized. vxWorks name = %s\n", CompactFlashName);
+                printf("PSP: FLASH device initialized. vxWorks name = %s\n", CompactFlashName);
                 Status = i;
             }
             else
             {
-                printf("CFE_PSP: Warning: Compact flash name not found! Run devs command in shell\n");
+                printf("PSP: Warning: Compact flash name not found! Run devs command in shell\n");
                 Status = -1;
             }
 

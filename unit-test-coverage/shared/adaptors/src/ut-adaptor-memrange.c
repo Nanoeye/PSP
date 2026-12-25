@@ -35,24 +35,24 @@
  */
 
 #include "ut-adaptor-memrange.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_memory.h"
+#include "psp_config.h"
+#include "psp_memory.h"
 
 uint32 UT_Get_MemRange_MaxEntries(void)
 {
-    return CFE_PSP_MEM_TABLE_SIZE;
+    return PSP_MEM_TABLE_SIZE;
 }
 
 void UT_ClearMemRangeTable(void)
 {
-    memset(CFE_PSP_ReservedMemoryMap.SysMemoryTable, 0, sizeof(CFE_PSP_ReservedMemoryMap.SysMemoryTable));
+    memset(PSP_ReservedMemoryMap.SysMemoryTable, 0, sizeof(PSP_ReservedMemoryMap.SysMemoryTable));
 }
 
 void UT_SetupMemRangeTable(uint32 EntryNum, uint32 MemType, cpuaddr StartAddr, size_t Size, uint32 WordSize)
 {
-    CFE_PSP_MemTable_t *SysMemPtr;
+    PSP_MemTable_t *SysMemPtr;
 
-    SysMemPtr = &CFE_PSP_ReservedMemoryMap.SysMemoryTable[EntryNum];
+    SysMemPtr = &PSP_ReservedMemoryMap.SysMemoryTable[EntryNum];
 
     SysMemPtr->MemoryType = MemType;
     SysMemPtr->StartAddr  = StartAddr;

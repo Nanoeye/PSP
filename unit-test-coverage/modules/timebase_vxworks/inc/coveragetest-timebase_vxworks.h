@@ -42,6 +42,6 @@
 #include "uttest.h"
 #include "utstubs.h"
 
-void Test_CFE_PSP_Timebase_Vxworks_Init(void);
+void Test_PSP_Timebase_Vxworks_Init(void);
 
 #endif

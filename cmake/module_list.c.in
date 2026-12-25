@@ -1,9 +1,9 @@
 /* This file is generated via CMake - do not edit in place */
-#include "cfe_psp_module.h"
+#include "psp_module.h"
 
 @GENERATED_EXTERNS@
 
-CFE_StaticModuleLoadEntry_t CFE_PSP_BASE_MODULE_LIST[] =
+CFE_StaticModuleLoadEntry_t PSP_BASE_MODULE_LIST[] =
 {
 @GENERATED_KEYVALS@
 { NULL }

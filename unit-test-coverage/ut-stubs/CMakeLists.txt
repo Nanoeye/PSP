@@ -106,9 +106,9 @@ target_link_libraries(ut_psp_libc_stubs PRIVATE
 
 add_library(ut_psp_cfe_stubs STATIC EXCLUDE_FROM_ALL
     src/cfe-configdata-stubs.c
-    src/cfe_psp_exceptionstorage_api_stubs.c
-    src/cfe_psp_memory_stubs.c
-    src/cfe_psp_module_stubs.c
+    src/psp_exceptionstorage_api_stubs.c
+    src/psp_memory_stubs.c
+    src/psp_module_stubs.c
 )
 
 target_link_libraries(ut_psp_cfe_stubs PRIVATE

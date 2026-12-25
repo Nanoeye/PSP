@@ -36,17 +36,17 @@
  */
 
 #include "ut-adaptor-bootrec.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_memory.h"
+#include "psp_config.h"
+#include "psp_memory.h"
 
-static CFE_PSP_ReservedMemoryBootRecord_t UT_BOOTREC;
+static PSP_ReservedMemoryBootRecord_t UT_BOOTREC;
 
-static const CFE_PSP_ReservedMemoryBootRecord_t UT_DEFAULT_BOOTREC = { 0 };
+static const PSP_ReservedMemoryBootRecord_t UT_DEFAULT_BOOTREC = { 0 };
 
 void UT_BootRecAdaptor_InitDefault(void)
 {
     UT_BOOTREC                        = UT_DEFAULT_BOOTREC;
-    CFE_PSP_ReservedMemoryMap.BootPtr = &UT_BOOTREC;
+    PSP_ReservedMemoryMap.BootPtr = &UT_BOOTREC;
 }
 
 uint32 UT_BootRecAdaptor_Get_BootType(void)

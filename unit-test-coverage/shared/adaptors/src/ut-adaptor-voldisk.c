@@ -36,31 +36,31 @@
  */
 
 #include "ut-adaptor-resetmem.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_memory.h"
+#include "psp_config.h"
+#include "psp_memory.h"
 
 void UT_VolDiskAdaptor_Init(void *mem_ptr, size_t mem_size)
 {
-    CFE_PSP_ReservedMemoryMap.VolatileDiskMemory.BlockPtr  = mem_ptr;
-    CFE_PSP_ReservedMemoryMap.VolatileDiskMemory.BlockSize = mem_size;
+    PSP_ReservedMemoryMap.VolatileDiskMemory.BlockPtr  = mem_ptr;
+    PSP_ReservedMemoryMap.VolatileDiskMemory.BlockSize = mem_size;
 }
 
 void UT_VolDiskAdaptor_CopyOut(void *dst, size_t num_bytes)
 {
-    memcpy(dst, CFE_PSP_ReservedMemoryMap.VolatileDiskMemory.BlockPtr, num_bytes);
+    memcpy(dst, PSP_ReservedMemoryMap.VolatileDiskMemory.BlockPtr, num_bytes);
 }
 
 void UT_VolDiskAdaptor_SetOffset(size_t offset, uint8 val)
 {
-    ((uint8 *)CFE_PSP_ReservedMemoryMap.VolatileDiskMemory.BlockPtr)[offset] = val;
+    ((uint8 *)PSP_ReservedMemoryMap.VolatileDiskMemory.BlockPtr)[offset] = val;
 }
 
 void *UT_VolDiskAdaptor_GetAddress(void)
 {
-    return CFE_PSP_ReservedMemoryMap.VolatileDiskMemory.BlockPtr;
+    return PSP_ReservedMemoryMap.VolatileDiskMemory.BlockPtr;
 }
 
 size_t UT_VolDiskAdaptor_GetSize(void)
 {
-    return CFE_PSP_ReservedMemoryMap.VolatileDiskMemory.BlockSize;
+    return PSP_ReservedMemoryMap.VolatileDiskMemory.BlockSize;
 }

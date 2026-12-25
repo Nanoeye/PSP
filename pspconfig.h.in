@@ -26,7 +26,7 @@
 /*
  * PSP resource limits from build config
  *
- * (These are prefixed with CFE_PSP for compatibility
+ * (These are prefixed with PSP for compatibility
  * with existing code referencing these symbols)
  */
 
@@ -35,7 +35,7 @@
   *
   * Based on the PSP_CONFIG_DEBUG_LEVEL configuration option
   */
-#define CFE_PSP_DEBUG_LEVEL                    @PSP_CONFIG_DEBUG_LEVEL@
+#define PSP_DEBUG_LEVEL                    @PSP_CONFIG_DEBUG_LEVEL@
 
 
  /**
@@ -45,7 +45,7 @@
   *
   * \note This value must include a terminating NUL character
   */
-#define CFE_PSP_CF_VIRTUAL_MAPPING             "@PSP_CONFIG_CF_VIRTUAL_MAPPING@"
+#define PSP_CF_VIRTUAL_MAPPING             "@PSP_CONFIG_CF_VIRTUAL_MAPPING@"
 
 
  /**
@@ -55,7 +55,7 @@
   *
   * \note This value must include a terminating NUL character
   */
-#define CFE_PSP_CF_EEPROM_VIRTUAL_MAPPING      "@PSP_CONFIG_CF_EEPROM_VIRTUAL_MAPPING@"
+#define PSP_CF_EEPROM_VIRTUAL_MAPPING      "@PSP_CONFIG_CF_EEPROM_VIRTUAL_MAPPING@"
 
 
  /**
@@ -65,7 +65,7 @@
   *
   * \note This value must include a terminating NUL character
   */
-#define CFE_PSP_CF_ROMFS_VIRTUAL_MAPPING       "@PSP_CONFIG_CF_ROMFS_VIRTUAL_MAPPING@"
+#define PSP_CF_ROMFS_VIRTUAL_MAPPING       "@PSP_CONFIG_CF_ROMFS_VIRTUAL_MAPPING@"
 
 
  /**
@@ -75,7 +75,7 @@
   *
   * \note This value must include a terminating NUL character
   */
-#define CFE_PSP_CF_PHY_DEV_VIRTUAL_MAPPING     "@PSP_CONFIG_CF_PHY_DEV_VIRTUAL_MAPPING@"
+#define PSP_CF_PHY_DEV_VIRTUAL_MAPPING     "@PSP_CONFIG_CF_PHY_DEV_VIRTUAL_MAPPING@"
 
 
  /**
@@ -85,7 +85,7 @@
   *
   * \note This value must not end with the '/' character and include a terminating NUL character
   */
-#define CFE_PSP_SIMULATED_EEPROM_FILE_PATH     "@PSP_CONFIG_SIMULATED_EEPROM_FILE_PATH@"
+#define PSP_SIMULATED_EEPROM_FILE_PATH     "@PSP_CONFIG_SIMULATED_EEPROM_FILE_PATH@"
 
 
 #endif      /* PSPCONFIG_H */

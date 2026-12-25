@@ -39,9 +39,9 @@
 #include "utstubs.h"
 #include "uttest.h"
 
-#include "cfe_psp.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_module.h"
+#include "psp.h"
+#include "psp_config.h"
+#include "psp_module.h"
 
 extern void eeprom_notimpl_Init(uint32 PspModuleId);
 
@@ -54,60 +54,60 @@ void Test_eeprom_notimpl_Init(void)
     UtAssert_VOIDCALL(eeprom_notimpl_Init(1));
 }
 
-void Test_CFE_PSP_EepromWrite32(void)
+void Test_PSP_EepromWrite32(void)
 {
     /*
-    int32 CFE_PSP_EepromWrite32(cpuaddr MemoryAddress, uint32 uint32Value)
+    int32 PSP_EepromWrite32(cpuaddr MemoryAddress, uint32 uint32Value)
     */
-    UtAssert_INT32_EQ(CFE_PSP_EepromWrite32(0, 1), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_EepromWrite32(0, 1), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_EepromWrite16(void)
+void Test_PSP_EepromWrite16(void)
 {
     /*
-    int32 CFE_PSP_EepromWrite16(cpuaddr MemoryAddress, uint16 uint16Value)
+    int32 PSP_EepromWrite16(cpuaddr MemoryAddress, uint16 uint16Value)
     */
-    UtAssert_INT32_EQ(CFE_PSP_EepromWrite16(0, 1), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_EepromWrite16(0, 1), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_EepromWrite8(void)
+void Test_PSP_EepromWrite8(void)
 {
     /*
-    int32 CFE_PSP_EepromWrite8(cpuaddr MemoryAddress, uint8 ByteValue)
+    int32 PSP_EepromWrite8(cpuaddr MemoryAddress, uint8 ByteValue)
     */
-    UtAssert_INT32_EQ(CFE_PSP_EepromWrite8(0, 1), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_EepromWrite8(0, 1), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_EepromWriteEnable(void)
+void Test_PSP_EepromWriteEnable(void)
 {
     /*
-    int32 CFE_PSP_EepromWriteEnable(uint32 Bank)
+    int32 PSP_EepromWriteEnable(uint32 Bank)
     */
-    UtAssert_INT32_EQ(CFE_PSP_EepromWriteEnable(1), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_EepromWriteEnable(1), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_EepromWriteDisable(void)
+void Test_PSP_EepromWriteDisable(void)
 {
     /*
-    int32 CFE_PSP_EepromWriteDisable(uint32 Bank)
+    int32 PSP_EepromWriteDisable(uint32 Bank)
     */
-    UtAssert_INT32_EQ(CFE_PSP_EepromWriteDisable(1), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_EepromWriteDisable(1), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_EepromPowerUp(void)
+void Test_PSP_EepromPowerUp(void)
 {
     /*
-    int32 CFE_PSP_EepromPowerUp(uint32 Bank)
+    int32 PSP_EepromPowerUp(uint32 Bank)
     */
-    UtAssert_INT32_EQ(CFE_PSP_EepromPowerUp(1), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_EepromPowerUp(1), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_EepromPowerDown(void)
+void Test_PSP_EepromPowerDown(void)
 {
     /*
-    int32 CFE_PSP_EepromPowerDown(uint32 Bank)
+    int32 PSP_EepromPowerDown(uint32 Bank)
     */
-    UtAssert_INT32_EQ(CFE_PSP_EepromPowerDown(1), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_EepromPowerDown(1), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
 /*
@@ -121,11 +121,11 @@ void Test_CFE_PSP_EepromPowerDown(void)
 void UtTest_Setup(void)
 {
     ADD_TEST(Test_eeprom_notimpl_Init);
-    ADD_TEST(Test_CFE_PSP_EepromWrite32);
-    ADD_TEST(Test_CFE_PSP_EepromWrite16);
-    ADD_TEST(Test_CFE_PSP_EepromWrite8);
-    ADD_TEST(Test_CFE_PSP_EepromWriteEnable);
-    ADD_TEST(Test_CFE_PSP_EepromWriteDisable);
-    ADD_TEST(Test_CFE_PSP_EepromPowerUp);
-    ADD_TEST(Test_CFE_PSP_EepromPowerDown);
+    ADD_TEST(Test_PSP_EepromWrite32);
+    ADD_TEST(Test_PSP_EepromWrite16);
+    ADD_TEST(Test_PSP_EepromWrite8);
+    ADD_TEST(Test_PSP_EepromWriteEnable);
+    ADD_TEST(Test_PSP_EepromWriteDisable);
+    ADD_TEST(Test_PSP_EepromPowerUp);
+    ADD_TEST(Test_PSP_EepromPowerDown);
 }

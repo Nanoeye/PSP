@@ -101,7 +101,7 @@ build/exe/cpu1
 ## Copy the cFS runtime files to the VIP project 'romfs' directory
 
 Copy the **cfs/build/exe/cpu1** directory to the VIP project 'romfs' directory and rebuild the VIP project to include these files.
-Note that to make this generic-vxworks-dkm work on multiple platforms, including some that may not have a configured non-volatile disk, the ROMFS feature is used to store the cFS runtime files. The cFS runtime files could be stored on a target resident file system. To use a different volume to store the cFS runtime files, you must change the folloing OSAL call in cfe_psp_start.c:
+Note that to make this generic-vxworks-dkm work on multiple platforms, including some that may not have a configured non-volatile disk, the ROMFS feature is used to store the cFS runtime files. The cFS runtime files could be stored on a target resident file system. To use a different volume to store the cFS runtime files, you must change the folloing OSAL call in psp_start.c:
 ```
     Status = OS_FileSysAddFixedMap(&fs_id, "/romfs/cpu1/cf", "/cf");
 ```

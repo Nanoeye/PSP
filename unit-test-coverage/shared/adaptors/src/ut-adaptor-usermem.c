@@ -36,31 +36,31 @@
  */
 
 #include "ut-adaptor-resetmem.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_memory.h"
+#include "psp_config.h"
+#include "psp_memory.h"
 
 void UT_UserMemAdaptor_Init(void *mem_ptr, size_t mem_size)
 {
-    CFE_PSP_ReservedMemoryMap.UserReservedMemory.BlockPtr  = mem_ptr;
-    CFE_PSP_ReservedMemoryMap.UserReservedMemory.BlockSize = mem_size;
+    PSP_ReservedMemoryMap.UserReservedMemory.BlockPtr  = mem_ptr;
+    PSP_ReservedMemoryMap.UserReservedMemory.BlockSize = mem_size;
 }
 
 void UT_UserMemAdaptor_CopyOut(void *dst, size_t num_bytes)
 {
-    memcpy(dst, CFE_PSP_ReservedMemoryMap.UserReservedMemory.BlockPtr, num_bytes);
+    memcpy(dst, PSP_ReservedMemoryMap.UserReservedMemory.BlockPtr, num_bytes);
 }
 
 void UT_UserMemAdaptor_SetOffset(size_t offset, uint8 val)
 {
-    ((uint8 *)CFE_PSP_ReservedMemoryMap.UserReservedMemory.BlockPtr)[offset] = val;
+    ((uint8 *)PSP_ReservedMemoryMap.UserReservedMemory.BlockPtr)[offset] = val;
 }
 
 void *UT_UserMemAdaptor_GetAddress(void)
 {
-    return CFE_PSP_ReservedMemoryMap.UserReservedMemory.BlockPtr;
+    return PSP_ReservedMemoryMap.UserReservedMemory.BlockPtr;
 }
 
 size_t UT_UserMemAdaptor_GetSize(void)
 {
-    return CFE_PSP_ReservedMemoryMap.UserReservedMemory.BlockSize;
+    return PSP_ReservedMemoryMap.UserReservedMemory.BlockSize;
 }

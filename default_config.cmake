@@ -66,16 +66,16 @@ set(PSP_CONFIG_RAM_DEBUG_SCRATCHPAD           FALSE
 # PSP_CONFIG_RAM_DIRECT_STRICT_MODE
 # --------------------------------------------
 #
-# Restrict access to CFE_PSP_MemValidateRange() address ranges
+# Restrict access to PSP_MemValidateRange() address ranges
 # within PSP RAM_DIRECT module
 #
 # If set FALSE, any addresses can be read or written.
 #
-# If set TRUE, only the CFE_PSP_MemValidateRange() address ranges
+# If set TRUE, only the PSP_MemValidateRange() address ranges
 # can be read or written.
 #
 set(PSP_CONFIG_RAM_DIRECT_STRICT_MODE          FALSE
-    CACHE BOOL "Restricts PSP RAM_DIRECT module access to CFE_PSP_MemValidateRange() address ranges"
+    CACHE BOOL "Restricts PSP RAM_DIRECT module access to PSP_MemValidateRange() address ranges"
 )
 
 #############################################

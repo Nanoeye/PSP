@@ -34,8 +34,8 @@ function(add_psp_covtest MODULE_NAME TESTCASE_SRC UT_SRCS)
 
     target_include_directories(${OBJECT_TARGET} PRIVATE
         ${PSPCOVERAGE_SOURCE_DIR}/shared/inc
-        ${CFEPSP_SOURCE_DIR}/fsw/inc                    # PSP public API
-        ${CFEPSP_SOURCE_DIR}/fsw/shared/inc             # all PSP shared headers
+        ${PSP_SOURCE_DIR}/fsw/inc                    # PSP public API
+        ${PSP_SOURCE_DIR}/fsw/shared/inc             # all PSP shared headers
         ${CFE_SOURCE_DIR}/cmake/target/inc              # for sysconfig headers
         $<TARGET_PROPERTY:osal,INTERFACE_INCLUDE_DIRECTORIES>  # use headers from OSAL
         $<TARGET_PROPERTY:psp_module_api,INTERFACE_INCLUDE_DIRECTORIES>

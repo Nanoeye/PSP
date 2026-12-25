@@ -31,44 +31,44 @@ void Psp_Test_Setup(void);
 void Psp_Test_Teardown(void);
 
 /* Coverage test cases for cfs_psp_exception.c */
-void Test_CFE_PSP_AttachExceptions(void);
-void Test_CFE_PSP_ExceptionGetSummary_Impl(void);
-void Test_CFE_PSP_SetDefaultExceptionEnvironment(void);
+void Test_PSP_AttachExceptions(void);
+void Test_PSP_ExceptionGetSummary_Impl(void);
+void Test_PSP_SetDefaultExceptionEnvironment(void);
 
 /* Coverage test cases for cfs_psp_memory.c */
-void Test_CFE_PSP_GetCDSSize(void);
-void Test_CFE_PSP_WriteToCDS(void);
-void Test_CFE_PSP_ReadFromCDS(void);
-void Test_CFE_PSP_GetResetArea(void);
-void Test_CFE_PSP_GetUserReservedArea(void);
-void Test_CFE_PSP_GetVolatileDiskMem(void);
-void Test_CFE_PSP_SetupReservedMemoryMap(void);
-void Test_CFE_PSP_InitProcessorReservedMemory(void);
-void Test_CFE_PSP_GetKernelTextSegmentInfo(void);
-void Test_CFE_PSP_GetCFETextSegmentInfo(void);
+void Test_PSP_GetCDSSize(void);
+void Test_PSP_WriteToCDS(void);
+void Test_PSP_ReadFromCDS(void);
+void Test_PSP_GetResetArea(void);
+void Test_PSP_GetUserReservedArea(void);
+void Test_PSP_GetVolatileDiskMem(void);
+void Test_PSP_SetupReservedMemoryMap(void);
+void Test_PSP_InitProcessorReservedMemory(void);
+void Test_PSP_GetKernelTextSegmentInfo(void);
+void Test_PSP_GetCFETextSegmentInfo(void);
 
 /* Coverage test cases for cfs_psp_ssr.c */
-void Test_CFE_PSP_InitSSR(void);
+void Test_PSP_InitSSR(void);
 
 /* Coverage test cases for cfs_psp_start.c */
-void Test_CFE_PSP_Setup(void);
+void Test_PSP_Setup(void);
 void Test_OS_Application_Startup(void);
-void Test_CFE_PSP_Main(void);
+void Test_PSP_Main(void);
 
 /* Coverage test cases for cfs_psp_support.c */
-void Test_CFE_PSP_Restart(void);
-void Test_CFE_PSP_Panic(void);
-void Test_CFE_PSP_FlushCaches(void);
-void Test_CFE_PSP_GetProcessorId(void);
-void Test_CFE_PSP_GetSpacecraftId(void);
-void Test_CFE_PSP_GetProcessorName(void);
+void Test_PSP_Restart(void);
+void Test_PSP_Panic(void);
+void Test_PSP_FlushCaches(void);
+void Test_PSP_GetProcessorId(void);
+void Test_PSP_GetSpacecraftId(void);
+void Test_PSP_GetProcessorName(void);
 
 /* Coverage test cases for cfs_psp_watchdog.c */
-void Test_CFE_PSP_WatchdogInit(void);
-void Test_CFE_PSP_WatchdogEnable(void);
-void Test_CFE_PSP_WatchdogDisable(void);
-void Test_CFE_PSP_WatchdogService(void);
-void Test_CFE_PSP_WatchdogGet(void);
-void Test_CFE_PSP_WatchdogSet(void);
+void Test_PSP_WatchdogInit(void);
+void Test_PSP_WatchdogEnable(void);
+void Test_PSP_WatchdogDisable(void);
+void Test_PSP_WatchdogService(void);
+void Test_PSP_WatchdogGet(void);
+void Test_PSP_WatchdogSet(void);
 
 #endif

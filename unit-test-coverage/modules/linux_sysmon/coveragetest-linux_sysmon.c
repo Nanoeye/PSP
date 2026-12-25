@@ -39,18 +39,18 @@
 #include "utstubs.h"
 #include "uttest.h"
 
-#include "cfe_psp.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_module.h"
+#include "psp.h"
+#include "psp_config.h"
+#include "psp_module.h"
 
 #include "PCS_arch_ppc_vxPpcLib.h"
 
 /*
  * Reference to the API entry point for the module
  */
-extern CFE_PSP_ModuleApi_t CFE_PSP_timebase_vxworks_API;
+extern PSP_ModuleApi_t PSP_timebase_vxworks_API;
 
-const CFE_PSP_ModuleApi_t *TgtAPI = &CFE_PSP_timebase_vxworks_API;
+const PSP_ModuleApi_t *TgtAPI = &PSP_timebase_vxworks_API;
 
 UT_PSP_TimeBase_VxWorks_TestConfig_t UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG;
 
@@ -88,13 +88,13 @@ void Test_Nominal(void)
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodNumerator   = 1;
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodDenominator = 1;
     TgtAPI->Init(0);
-    UtAssert_UINT32_EQ(CFE_PSP_GetTimerTicksPerSecond(), 1000000000);
+    UtAssert_UINT32_EQ(PSP_GetTimerTicksPerSecond(), 1000000000);
 
-    /* Check operation of CFE_PSP_GetTime() */
+    /* Check operation of PSP_GetTime() */
     UT_SetHookFunction(UT_KEY(PCS_vxTimeBaseGet), UTHOOK_vxTimeBaseGet, &VxTime);
     VxTime.u = 0;
     VxTime.l = 10000;
-    CFE_PSP_GetTime(&OsTime);
+    PSP_GetTime(&OsTime);
 
     UtAssert_UINT32_EQ(OS_TimeGetNanosecondsPart(OsTime), 10000);
 }
@@ -113,10 +113,10 @@ void Test_Non_Reducible(void)
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodNumerator   = 43 * 3;
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodDenominator = 53 * 2;
     TgtAPI->Init(0);
-    UtAssert_UINT32_EQ(CFE_PSP_GetTimerTicksPerSecond(), 821705426);
+    UtAssert_UINT32_EQ(PSP_GetTimerTicksPerSecond(), 821705426);
 
     /*
-     * Check operation of CFE_PSP_GetTime()
+     * Check operation of PSP_GetTime()
      *
      * This test requires that the conversion uses the actual ratio,
      * otherwise a rounding error will be noticed.
@@ -128,10 +128,10 @@ void Test_Non_Reducible(void)
     UT_SetHookFunction(UT_KEY(PCS_vxTimeBaseGet), UTHOOK_vxTimeBaseGet, &VxTime);
     VxTime.u = 10;
     VxTime.l = 5000;
-    CFE_PSP_GetTime(&OsTime);
+    PSP_GetTime(&OsTime);
 
     TestTime = OS_TimeGetTotalMicroseconds(OsTime);
-    UtAssert_True(TestTime == 52268947, "CFE_PSP_GetTime() Microseconds (%lld) == 52268947", (long long)TestTime);
+    UtAssert_True(TestTime == 52268947, "PSP_GetTime() Microseconds (%lld) == 52268947", (long long)TestTime);
 }
 
 void Test_Reducible_1(void)
@@ -146,10 +146,10 @@ void Test_Reducible_1(void)
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodNumerator   = 1000;
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodDenominator = 1000;
     TgtAPI->Init(0);
-    UtAssert_UINT32_EQ(CFE_PSP_GetTimerTicksPerSecond(), 1000000000);
+    UtAssert_UINT32_EQ(PSP_GetTimerTicksPerSecond(), 1000000000);
 
     /*
-     * Check operation of CFE_PSP_GetTime()
+     * Check operation of PSP_GetTime()
      *
      * Externally calculated value should be 10376293541461622 usec.
      * If overflow occurs then value will be wrong.
@@ -157,11 +157,11 @@ void Test_Reducible_1(void)
     UT_SetHookFunction(UT_KEY(PCS_vxTimeBaseGet), UTHOOK_vxTimeBaseGet, &VxTime);
     VxTime.u = 0x90000000; /* nearing 64-bit limit */
     VxTime.l = 0;
-    CFE_PSP_GetTime(&OsTime);
+    PSP_GetTime(&OsTime);
 
     TestTime = OS_TimeGetTotalMicroseconds(OsTime);
     UtAssert_True(TestTime == 10376293541461622,
-                  "CFE_PSP_GetTime() Microseconds (%lld) == 10376293541461622",
+                  "PSP_GetTime() Microseconds (%lld) == 10376293541461622",
                   (long long)TestTime);
 }
 
@@ -178,10 +178,10 @@ void Test_Reducible_2(void)
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodNumerator   = 84000;
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodDenominator = 350;
     TgtAPI->Init(0);
-    UtAssert_UINT32_EQ(CFE_PSP_GetTimerTicksPerSecond(), 4166666);
+    UtAssert_UINT32_EQ(PSP_GetTimerTicksPerSecond(), 4166666);
 
     /*
-     * Check operation of CFE_PSP_GetTime()
+     * Check operation of PSP_GetTime()
      *
      * Externally calculated value should be 276701161105643274 usec.
      * If overflow occurs then value will be wrong.
@@ -189,18 +189,18 @@ void Test_Reducible_2(void)
     UT_SetHookFunction(UT_KEY(PCS_vxTimeBaseGet), UTHOOK_vxTimeBaseGet, &VxTime);
     VxTime.u = 0x10000000; /* nearing 64-bit limit */
     VxTime.l = 0;
-    CFE_PSP_GetTime(&OsTime);
+    PSP_GetTime(&OsTime);
 
     TestTime = OS_TimeGetTotalMicroseconds(OsTime);
     UtAssert_True(TestTime == 276701161105643274,
-                  "CFE_PSP_GetTime() Microseconds(%lld) == 276701161105643274",
+                  "PSP_GetTime() Microseconds(%lld) == 276701161105643274",
                   (long long)TestTime);
 }
 
 void Test_Rollover(void)
 {
     /* This function always returns 0 */
-    UtAssert_UINT32_EQ(CFE_PSP_GetTimerLow32Rollover(), 0);
+    UtAssert_UINT32_EQ(PSP_GetTimerLow32Rollover(), 0);
 }
 
 /******************************************************************************
@@ -226,7 +226,7 @@ void Test_Get_Timebase(void)
     VxTime.u = 0x00112233;
     VxTime.l = 0x44556677;
 
-    CFE_PSP_Get_Timebase(&tbu, &tbl);
+    PSP_Get_Timebase(&tbu, &tbl);
 
     UtAssert_UINT32_EQ(tbu, VxTime.u);
     UtAssert_UINT32_EQ(tbl, VxTime.l);
@@ -277,8 +277,8 @@ void UtTest_Setup(void)
 #include <stdint.h>
 #include <poll.h>
 
-#include "cfe_psp.h"
-#include "cfe_psp_module.h"
+#include "psp.h"
+#include "psp_module.h"
 #include "osapi-clock.h"
 
 #include "iodriver_impl.h"
@@ -306,7 +306,7 @@ void UtTest_Setup(void)
 
 typedef struct linux_sysmon_cpuload_core
 {
-    CFE_PSP_IODriver_AdcCode_t avg_load;
+    PSP_IODriver_AdcCode_t avg_load;
     unsigned long              last_run_time;
 } linux_sysmon_cpuload_core_t;
 
@@ -341,16 +341,16 @@ static void    linux_sysmon_Init(uint32_t local_module_id);
 
 /* Function that starts up linux_sysmon driver. */
 static int32_t
-linux_sysmon_DevCmd(uint32_t CommandCode, uint16_t SubsystemId, uint16_t SubchannelId, CFE_PSP_IODriver_Arg_t Arg);
+linux_sysmon_DevCmd(uint32_t CommandCode, uint16_t SubsystemId, uint16_t SubchannelId, PSP_IODriver_Arg_t Arg);
 
 /********************************************************************
  * Global Data
  ********************************************************************/
 
 /* linux_sysmon device command that is called by iodriver to start up linux_sysmon */
-CFE_PSP_IODriver_API_t linux_sysmon_DevApi = { .DeviceCommand = linux_sysmon_DevCmd };
+PSP_IODriver_API_t linux_sysmon_DevApi = { .DeviceCommand = linux_sysmon_DevCmd };
 
-CFE_PSP_MODULE_DECLARE_IODEVICEDRIVER(linux_sysmon);
+PSP_MODULE_DECLARE_IODEVICEDRIVER(linux_sysmon);
 
 static linux_sysmon_state_t linux_sysmon_global;
 
@@ -480,7 +480,7 @@ void linux_sysmon_update_schedstat(linux_sysmon_cpuload_state_t *state, int elap
                         core_p->avg_load  = (0x1000 * cpu_time_ms) / elapsed_ms;
                         core_p->avg_load |= (core_p->avg_load << 12); /* Expand from 12->24 bit */
                     }
-                    LINUX_SYSMON_DEBUG("CFE_PSP(linux_sysmon): CPU%u time_ms=%u ms, load=%06x\n",
+                    LINUX_SYSMON_DEBUG("PSP(linux_sysmon): CPU%u time_ms=%u ms, load=%06x\n",
                                        cpu_num,
                                        cpu_time_ms,
                                        (unsigned int)core_p->avg_load);
@@ -504,7 +504,7 @@ void linux_sysmon_update_schedstat(linux_sysmon_cpuload_state_t *state, int elap
         if (line_size >= sizeof(line_data))
         {
             /* not supposed to happen, drop data */
-            OS_printf("CFE_PSP(linux_sysmon): malformed data from /proc/schedstat\n");
+            OS_printf("PSP(linux_sysmon): malformed data from /proc/schedstat\n");
             break;
         }
     }
@@ -522,7 +522,7 @@ void *linux_sysmon_Task(void *arg)
     int           msec_diff;
     struct pollfd pfd;
 
-    CFE_PSP_GetTime(&next_sample);
+    PSP_GetTime(&next_sample);
     curr_sample = next_sample;
     memset(&pfd, 0, sizeof(pfd));
 
@@ -538,7 +538,7 @@ void *linux_sysmon_Task(void *arg)
         }
 
         last_sample = curr_sample;
-        CFE_PSP_GetTime(&curr_sample);
+        PSP_GetTime(&curr_sample);
         msec_diff = OS_TimeGetTotalMilliseconds(OS_TimeSubtract(curr_sample, last_sample));
         linux_sysmon_update_schedstat(state, msec_diff);
     }
@@ -561,13 +561,13 @@ int32_t linux_sysmon_Start(linux_sysmon_cpuload_state_t *state)
     if (state->is_running)
     {
         /* already running, nothing to do */
-        StatusCode = CFE_PSP_SUCCESS;
+        StatusCode = PSP_SUCCESS;
     }
     else
     {
         /* start clean */
         memset(state, 0, sizeof(*state));
-        StatusCode = CFE_PSP_ERROR;
+        StatusCode = PSP_ERROR;
 
         state->dev_fd = open("/proc/schedstat", O_RDONLY);
         if (state->dev_fd < 0)
@@ -597,7 +597,7 @@ int32_t linux_sysmon_Start(linux_sysmon_cpuload_state_t *state)
 
                 if (state->num_cpus == 0)
                 {
-                    OS_printf("CFE_PSP(Linux_SysMon): Failed to detect number of CPUs\n");
+                    OS_printf("PSP(Linux_SysMon): Failed to detect number of CPUs\n");
 
                     /* Clean up */
                     state->should_run = false;
@@ -607,10 +607,10 @@ int32_t linux_sysmon_Start(linux_sysmon_cpuload_state_t *state)
                 }
                 else
                 {
-                    OS_printf("CFE_PSP(Linux_SysMon): Started CPU utilization monitoring on %u CPU(s)\n",
+                    OS_printf("PSP(Linux_SysMon): Started CPU utilization monitoring on %u CPU(s)\n",
                               (unsigned int)state->num_cpus);
 
-                    StatusCode        = CFE_PSP_SUCCESS;
+                    StatusCode        = PSP_SUCCESS;
                     state->is_running = true;
                 }
             }
@@ -631,10 +631,10 @@ int32_t linux_sysmon_Stop(linux_sysmon_cpuload_state_t *state)
         close(state->dev_fd);
     }
 
-    return CFE_PSP_SUCCESS;
+    return PSP_SUCCESS;
 }
 
-int32_t linux_sysmon_calc_aggregate_cpu(linux_sysmon_cpuload_state_t *state, CFE_PSP_IODriver_AdcCode_t *Val)
+int32_t linux_sysmon_calc_aggregate_cpu(linux_sysmon_cpuload_state_t *state, PSP_IODriver_AdcCode_t *Val)
 {
     uint8_t  cpu;
     uint32_t sum;
@@ -648,39 +648,39 @@ int32_t linux_sysmon_calc_aggregate_cpu(linux_sysmon_cpuload_state_t *state, CFE
     if (cpu == 0)
     {
         *Val = 0;
-        return CFE_PSP_ERROR;
+        return PSP_ERROR;
     }
 
     /* average of all cpus */
     sum /= cpu;
-    LINUX_SYSMON_DEBUG("CFE_PSP(linux_sysmon): Aggregate CPU load=%06x\n", (unsigned int)sum);
+    LINUX_SYSMON_DEBUG("PSP(linux_sysmon): Aggregate CPU load=%06x\n", (unsigned int)sum);
     *Val = sum;
 
-    return CFE_PSP_SUCCESS;
+    return PSP_SUCCESS;
 }
 
-int32_t linux_sysmon_aggregate_dispatch(uint32_t CommandCode, uint16_t Subchannel, CFE_PSP_IODriver_Arg_t Arg)
+int32_t linux_sysmon_aggregate_dispatch(uint32_t CommandCode, uint16_t Subchannel, PSP_IODriver_Arg_t Arg)
 {
     int32_t                       StatusCode;
     linux_sysmon_cpuload_state_t *state;
 
     /* There is just one global cpuload object */
     state      = &linux_sysmon_global.cpu_load;
-    StatusCode = CFE_PSP_ERROR_NOT_IMPLEMENTED;
+    StatusCode = PSP_ERROR_NOT_IMPLEMENTED;
     switch (CommandCode)
     {
-        case CFE_PSP_IODriver_NOOP:
-        case CFE_PSP_IODriver_ANALOG_IO_NOOP:
+        case PSP_IODriver_NOOP:
+        case PSP_IODriver_ANALOG_IO_NOOP:
         {
             /* NO-OP should return success -
              * This is a required opcode as "generic" clients may use it to
              * determine if a certain set of opcodes are supported or not
              */
-            StatusCode = CFE_PSP_SUCCESS;
+            StatusCode = PSP_SUCCESS;
             break;
         }
         /* Start/stop opcodes */
-        case CFE_PSP_IODriver_SET_RUNNING: /**< int32_t argument, 0=stop 1=start device */
+        case PSP_IODriver_SET_RUNNING: /**< int32_t argument, 0=stop 1=start device */
         {
             if (Arg.U32)
             {
@@ -692,19 +692,19 @@ int32_t linux_sysmon_aggregate_dispatch(uint32_t CommandCode, uint16_t Subchanne
             }
             break;
         }
-        case CFE_PSP_IODriver_GET_RUNNING: /**< no argument, returns positive nonzero (true) if running and zero (false)
+        case PSP_IODriver_GET_RUNNING: /**< no argument, returns positive nonzero (true) if running and zero (false)
                                               if stopped, negative on error */
         {
             StatusCode = state->is_running;
             break;
         }
-        case CFE_PSP_IODriver_SET_CONFIGURATION: /**< const string argument (device-dependent content) */
-        case CFE_PSP_IODriver_GET_CONFIGURATION: /**< void * argument (device-dependent content) */
+        case PSP_IODriver_SET_CONFIGURATION: /**< const string argument (device-dependent content) */
+        case PSP_IODriver_GET_CONFIGURATION: /**< void * argument (device-dependent content) */
         {
             /* not implemented for now */
             break;
         }
-        case CFE_PSP_IODriver_LOOKUP_SUBSYSTEM: /**< const char * argument, looks up name and returns positive
+        case PSP_IODriver_LOOKUP_SUBSYSTEM: /**< const char * argument, looks up name and returns positive
                                                     value for subsystem number, negative value for error */
         {
             uint16_t i;
@@ -720,7 +720,7 @@ int32_t linux_sysmon_aggregate_dispatch(uint32_t CommandCode, uint16_t Subchanne
 
             break;
         }
-        case CFE_PSP_IODriver_LOOKUP_SUBCHANNEL: /**< const char * argument, looks up name and returns positive
+        case PSP_IODriver_LOOKUP_SUBCHANNEL: /**< const char * argument, looks up name and returns positive
                                                     value for channel number, negative value for error */
         {
             uint16_t i;
@@ -736,19 +736,19 @@ int32_t linux_sysmon_aggregate_dispatch(uint32_t CommandCode, uint16_t Subchanne
 
             break;
         }
-        case CFE_PSP_IODriver_QUERY_DIRECTION: /**< CFE_PSP_IODriver_Direction_t argument */
+        case PSP_IODriver_QUERY_DIRECTION: /**< PSP_IODriver_Direction_t argument */
         {
-            CFE_PSP_IODriver_Direction_t *DirPtr = (CFE_PSP_IODriver_Direction_t *)Arg.Vptr;
+            PSP_IODriver_Direction_t *DirPtr = (PSP_IODriver_Direction_t *)Arg.Vptr;
             if (DirPtr != NULL)
             {
-                *DirPtr    = CFE_PSP_IODriver_Direction_INPUT_ONLY;
-                StatusCode = CFE_PSP_SUCCESS;
+                *DirPtr    = PSP_IODriver_Direction_INPUT_ONLY;
+                StatusCode = PSP_SUCCESS;
             }
             break;
         }
-        case CFE_PSP_IODriver_ANALOG_IO_READ_CHANNELS:
+        case PSP_IODriver_ANALOG_IO_READ_CHANNELS:
         {
-            CFE_PSP_IODriver_AnalogRdWr_t *RdWr = Arg.Vptr;
+            PSP_IODriver_AnalogRdWr_t *RdWr = Arg.Vptr;
 
             if (RdWr->NumChannels == 1 && Subchannel == LINUX_SYSMON_AGGR_CPULOAD_SUBCH)
             {
@@ -763,29 +763,29 @@ int32_t linux_sysmon_aggregate_dispatch(uint32_t CommandCode, uint16_t Subchanne
     return StatusCode;
 }
 
-int32_t linux_sysmon_cpu_load_dispatch(uint32_t CommandCode, uint16_t Subchannel, CFE_PSP_IODriver_Arg_t Arg)
+int32_t linux_sysmon_cpu_load_dispatch(uint32_t CommandCode, uint16_t Subchannel, PSP_IODriver_Arg_t Arg)
 {
     int32_t                       StatusCode;
     linux_sysmon_cpuload_state_t *state;
 
     /* There is just one global cpuload object */
     state      = &linux_sysmon_global.cpu_load;
-    StatusCode = CFE_PSP_ERROR_NOT_IMPLEMENTED;
+    StatusCode = PSP_ERROR_NOT_IMPLEMENTED;
     switch (CommandCode)
     {
-        case CFE_PSP_IODriver_NOOP:
-        case CFE_PSP_IODriver_ANALOG_IO_NOOP:
+        case PSP_IODriver_NOOP:
+        case PSP_IODriver_ANALOG_IO_NOOP:
         {
             /* NO-OP should return success -
              * This is a required opcode as "generic" clients may use it to
              * determine if a certain set of opcodes are supported or not
              */
-            StatusCode = CFE_PSP_SUCCESS;
+            StatusCode = PSP_SUCCESS;
             break;
         }
-        case CFE_PSP_IODriver_ANALOG_IO_READ_CHANNELS:
+        case PSP_IODriver_ANALOG_IO_READ_CHANNELS:
         {
-            CFE_PSP_IODriver_AnalogRdWr_t *RdWr = Arg.Vptr;
+            PSP_IODriver_AnalogRdWr_t *RdWr = Arg.Vptr;
             uint32_t                       ch;
 
             if (Subchannel < state->num_cpus && (Subchannel + RdWr->NumChannels) <= state->num_cpus)
@@ -815,20 +815,20 @@ int32_t linux_sysmon_cpu_load_dispatch(uint32_t CommandCode, uint16_t Subchannel
  * \par Assumptions, External Events, and Notes:
  *          None
  *
- * \param[in] CommandCode  The CFE_PSP_IODriver_xxx command.
+ * \param[in] CommandCode  The PSP_IODriver_xxx command.
  * \param[in] SubsystemId  The monitor subsystem identifier
  * \param[in] SubchannelId The monitor subchannel identifier
  * \param[in] Arg          The arguments for the corresponding command.
  *
  * \returns Status code
- * \retval #CFE_PSP_SUCCESS if successful
+ * \retval #PSP_SUCCESS if successful
  */
 int32_t
-linux_sysmon_DevCmd(uint32_t CommandCode, uint16_t SubsystemId, uint16_t SubchannelId, CFE_PSP_IODriver_Arg_t Arg)
+linux_sysmon_DevCmd(uint32_t CommandCode, uint16_t SubsystemId, uint16_t SubchannelId, PSP_IODriver_Arg_t Arg)
 {
     int32_t StatusCode;
 
-    StatusCode = CFE_PSP_ERROR_NOT_IMPLEMENTED;
+    StatusCode = PSP_ERROR_NOT_IMPLEMENTED;
     switch (SubsystemId)
     {
         case LINUX_SYSMON_AGGREGATE_SUBSYS:

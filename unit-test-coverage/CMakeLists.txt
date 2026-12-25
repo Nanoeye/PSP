@@ -31,30 +31,30 @@ include_directories(${PSPCOVERAGE_SOURCE_DIR}/ut-stubs/inc)
 add_subdirectory(ut-stubs)
 add_subdirectory(modules)
 
-add_executable(coverage-psp-time shared/src/coveragetest-cfe-psp-time.c)
+add_executable(coverage-psp-time shared/src/coveragetest-psp-time.c)
 target_link_libraries(coverage-psp-time PRIVATE psp_module_api)
 add_test(NAME coverage-psp-time COMMAND coverage-psp-time)
 
 add_executable(coverage-psp-latency
-    shared/src/coveragetest-cfe-psp-latency.c
-    ${CFEPSP_SOURCE_DIR}/fsw/shared/src/cfe_psp_latency.c
+    shared/src/coveragetest-psp-latency.c
+    ${PSP_SOURCE_DIR}/fsw/shared/src/psp_latency.c
 )
 target_link_libraries(coverage-psp-latency PRIVATE psp_module_api)
 add_test(NAME coverage-psp-latency COMMAND coverage-psp-latency)
 
 add_executable(coverage-psp-hrt
-    shared/src/coveragetest-cfe-psp-hrt.c
-    ${CFEPSP_SOURCE_DIR}/fsw/shared/src/cfe_psp_latency.c
+    shared/src/coveragetest-psp-hrt.c
+    ${PSP_SOURCE_DIR}/fsw/shared/src/psp_latency.c
 )
 target_include_directories(coverage-psp-hrt PRIVATE
-    ${CFEPSP_SOURCE_DIR}/fsw/modules/hrt_posix_soft
+    ${PSP_SOURCE_DIR}/fsw/modules/posix/hrt_posix_soft
 )
 target_link_libraries(coverage-psp-hrt PRIVATE psp_module_api)
 add_test(NAME coverage-psp-hrt COMMAND coverage-psp-hrt)
 
 add_executable(coverage-psp-queue
-    shared/src/coveragetest-cfe-psp-queue.c
-    ${CFEPSP_SOURCE_DIR}/fsw/shared/src/cfe_psp_queue.c
+    shared/src/coveragetest-psp-queue.c
+    ${PSP_SOURCE_DIR}/fsw/shared/src/psp_queue.c
 )
 target_link_libraries(coverage-psp-queue PRIVATE psp_module_api)
 add_test(NAME coverage-psp-queue COMMAND coverage-psp-queue)

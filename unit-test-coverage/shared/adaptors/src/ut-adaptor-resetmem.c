@@ -36,26 +36,26 @@
  */
 
 #include "ut-adaptor-resetmem.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_memory.h"
+#include "psp_config.h"
+#include "psp_memory.h"
 
 void UT_ResetMemAdaptor_Init(void *mem_ptr, size_t mem_size)
 {
-    CFE_PSP_ReservedMemoryMap.ResetMemory.BlockPtr  = mem_ptr;
-    CFE_PSP_ReservedMemoryMap.ResetMemory.BlockSize = mem_size;
+    PSP_ReservedMemoryMap.ResetMemory.BlockPtr  = mem_ptr;
+    PSP_ReservedMemoryMap.ResetMemory.BlockSize = mem_size;
 }
 
 void UT_ResetMemAdaptor_SetOffset(size_t offset, uint8 val)
 {
-    ((uint8 *)CFE_PSP_ReservedMemoryMap.ResetMemory.BlockPtr)[offset] = val;
+    ((uint8 *)PSP_ReservedMemoryMap.ResetMemory.BlockPtr)[offset] = val;
 }
 
 void *UT_ResetMemAdaptor_GetAddress(void)
 {
-    return CFE_PSP_ReservedMemoryMap.ResetMemory.BlockPtr;
+    return PSP_ReservedMemoryMap.ResetMemory.BlockPtr;
 }
 
 size_t UT_ResetMemAdaptor_GetSize(void)
 {
-    return CFE_PSP_ReservedMemoryMap.ResetMemory.BlockSize;
+    return PSP_ReservedMemoryMap.ResetMemory.BlockSize;
 }

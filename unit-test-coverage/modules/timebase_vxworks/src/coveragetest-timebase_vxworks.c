@@ -39,18 +39,18 @@
 #include "utstubs.h"
 #include "uttest.h"
 
-#include "cfe_psp.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_module.h"
+#include "psp.h"
+#include "psp_config.h"
+#include "psp_module.h"
 
 #include "PCS_arch_ppc_vxPpcLib.h"
 
 /*
  * Reference to the API entry point for the module
  */
-extern CFE_PSP_ModuleApi_t CFE_PSP_timebase_vxworks_API;
+extern PSP_ModuleApi_t PSP_timebase_vxworks_API;
 
-const CFE_PSP_ModuleApi_t *TgtAPI = &CFE_PSP_timebase_vxworks_API;
+const PSP_ModuleApi_t *TgtAPI = &PSP_timebase_vxworks_API;
 
 UT_PSP_TimeBase_VxWorks_TestConfig_t UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG;
 
@@ -88,13 +88,13 @@ void Test_Nominal(void)
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodNumerator   = 1;
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodDenominator = 1;
     TgtAPI->Init(0);
-    UtAssert_UINT32_EQ(CFE_PSP_GetTimerTicksPerSecond(), 1000000000);
+    UtAssert_UINT32_EQ(PSP_GetTimerTicksPerSecond(), 1000000000);
 
-    /* Check operation of CFE_PSP_GetTime() */
+    /* Check operation of PSP_GetTime() */
     UT_SetHookFunction(UT_KEY(PCS_vxTimeBaseGet), UTHOOK_vxTimeBaseGet, &VxTime);
     VxTime.u = 0;
     VxTime.l = 10000;
-    CFE_PSP_GetTime(&OsTime);
+    PSP_GetTime(&OsTime);
 
     UtAssert_UINT32_EQ(OS_TimeGetNanosecondsPart(OsTime), 10000);
 }
@@ -113,10 +113,10 @@ void Test_Non_Reducible(void)
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodNumerator   = 43 * 3;
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodDenominator = 53 * 2;
     TgtAPI->Init(0);
-    UtAssert_UINT32_EQ(CFE_PSP_GetTimerTicksPerSecond(), 821705426);
+    UtAssert_UINT32_EQ(PSP_GetTimerTicksPerSecond(), 821705426);
 
     /*
-     * Check operation of CFE_PSP_GetTime()
+     * Check operation of PSP_GetTime()
      *
      * This test requires that the conversion uses the actual ratio,
      * otherwise a rounding error will be noticed.
@@ -128,10 +128,10 @@ void Test_Non_Reducible(void)
     UT_SetHookFunction(UT_KEY(PCS_vxTimeBaseGet), UTHOOK_vxTimeBaseGet, &VxTime);
     VxTime.u = 10;
     VxTime.l = 5000;
-    CFE_PSP_GetTime(&OsTime);
+    PSP_GetTime(&OsTime);
 
     TestTime = OS_TimeGetTotalMicroseconds(OsTime);
-    UtAssert_True(TestTime == 52268947, "CFE_PSP_GetTime() Microseconds (%lld) == 52268947", (long long)TestTime);
+    UtAssert_True(TestTime == 52268947, "PSP_GetTime() Microseconds (%lld) == 52268947", (long long)TestTime);
 }
 
 void Test_Reducible_1(void)
@@ -146,10 +146,10 @@ void Test_Reducible_1(void)
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodNumerator   = 1000;
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodDenominator = 1000;
     TgtAPI->Init(0);
-    UtAssert_UINT32_EQ(CFE_PSP_GetTimerTicksPerSecond(), 1000000000);
+    UtAssert_UINT32_EQ(PSP_GetTimerTicksPerSecond(), 1000000000);
 
     /*
-     * Check operation of CFE_PSP_GetTime()
+     * Check operation of PSP_GetTime()
      *
      * Externally calculated value should be 10376293541461622 usec.
      * If overflow occurs then value will be wrong.
@@ -157,11 +157,11 @@ void Test_Reducible_1(void)
     UT_SetHookFunction(UT_KEY(PCS_vxTimeBaseGet), UTHOOK_vxTimeBaseGet, &VxTime);
     VxTime.u = 0x90000000; /* nearing 64-bit limit */
     VxTime.l = 0;
-    CFE_PSP_GetTime(&OsTime);
+    PSP_GetTime(&OsTime);
 
     TestTime = OS_TimeGetTotalMicroseconds(OsTime);
     UtAssert_True(TestTime == 10376293541461622,
-                  "CFE_PSP_GetTime() Microseconds (%lld) == 10376293541461622",
+                  "PSP_GetTime() Microseconds (%lld) == 10376293541461622",
                   (long long)TestTime);
 }
 
@@ -178,10 +178,10 @@ void Test_Reducible_2(void)
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodNumerator   = 84000;
     UT_PSP_TIMEBASE_VXWORKS_TESTCONFIG.PeriodDenominator = 350;
     TgtAPI->Init(0);
-    UtAssert_UINT32_EQ(CFE_PSP_GetTimerTicksPerSecond(), 4166666);
+    UtAssert_UINT32_EQ(PSP_GetTimerTicksPerSecond(), 4166666);
 
     /*
-     * Check operation of CFE_PSP_GetTime()
+     * Check operation of PSP_GetTime()
      *
      * Externally calculated value should be 276701161105643274 usec.
      * If overflow occurs then value will be wrong.
@@ -189,18 +189,18 @@ void Test_Reducible_2(void)
     UT_SetHookFunction(UT_KEY(PCS_vxTimeBaseGet), UTHOOK_vxTimeBaseGet, &VxTime);
     VxTime.u = 0x10000000; /* nearing 64-bit limit */
     VxTime.l = 0;
-    CFE_PSP_GetTime(&OsTime);
+    PSP_GetTime(&OsTime);
 
     TestTime = OS_TimeGetTotalMicroseconds(OsTime);
     UtAssert_True(TestTime == 276701161105643274,
-                  "CFE_PSP_GetTime() Microseconds(%lld) == 276701161105643274",
+                  "PSP_GetTime() Microseconds(%lld) == 276701161105643274",
                   (long long)TestTime);
 }
 
 void Test_Rollover(void)
 {
     /* This function always returns 0 */
-    UtAssert_UINT32_EQ(CFE_PSP_GetTimerLow32Rollover(), 0);
+    UtAssert_UINT32_EQ(PSP_GetTimerLow32Rollover(), 0);
 }
 
 /******************************************************************************
@@ -226,7 +226,7 @@ void Test_Get_Timebase(void)
     VxTime.u = 0x00112233;
     VxTime.l = 0x44556677;
 
-    CFE_PSP_Get_Timebase(&tbu, &tbl);
+    PSP_Get_Timebase(&tbu, &tbl);
 
     UtAssert_UINT32_EQ(tbu, VxTime.u);
     UtAssert_UINT32_EQ(tbl, VxTime.l);
@@ -238,7 +238,7 @@ void Test_PSP_Get_Timebase_NullUpperRegister(void)
     uint32 tbl;
 
     /* Act */
-    UtAssert_VOIDCALL(CFE_PSP_Get_Timebase(NULL, &tbl));
+    UtAssert_VOIDCALL(PSP_Get_Timebase(NULL, &tbl));
 }
 
 void Test_PSP_Get_Timebase_NullLowerRegister(void)
@@ -247,13 +247,13 @@ void Test_PSP_Get_Timebase_NullLowerRegister(void)
     uint32 tbu;
 
     /* Act */
-    UtAssert_VOIDCALL(CFE_PSP_Get_Timebase(&tbu, NULL));
+    UtAssert_VOIDCALL(PSP_Get_Timebase(&tbu, NULL));
 }
 
 void Test_PSP_GetTimeNullLocalTime(void)
 {
     /* Act */
-    UtAssert_VOIDCALL(CFE_PSP_GetTime(NULL));
+    UtAssert_VOIDCALL(PSP_GetTime(NULL));
 }
 
 /*

@@ -20,9 +20,9 @@
 #include "utstubs.h"
 #include "uttest.h"
 
-#include "cfe_psp.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_module.h"
+#include "psp.h"
+#include "psp_config.h"
+#include "psp_module.h"
 
 #include "PCS_rtems.h"
 #include "PCS_bsdnet.h"

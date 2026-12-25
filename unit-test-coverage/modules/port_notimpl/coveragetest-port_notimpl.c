@@ -39,9 +39,9 @@
 #include "utstubs.h"
 #include "uttest.h"
 
-#include "cfe_psp.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_module.h"
+#include "psp.h"
+#include "psp_config.h"
+#include "psp_module.h"
 
 /* This does not have a prototype */
 extern void port_notimpl_Init(uint32 PspModuleId);
@@ -55,61 +55,61 @@ void Test_port_notimpl_Init(void)
     UtAssert_VOIDCALL(port_notimpl_Init(1));
 }
 
-void Test_CFE_PSP_PortRead8(void)
+void Test_PSP_PortRead8(void)
 {
     /*
     Test Case for:
-    int32 CFE_PSP_PortRead8(cpuaddr PortAddress, uint8 *ByteValue)
+    int32 PSP_PortRead8(cpuaddr PortAddress, uint8 *ByteValue)
     */
     uint8 Value;
-    UtAssert_INT32_EQ(CFE_PSP_PortRead8(0, &Value), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_PortRead8(0, &Value), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_PortWrite8(void)
+void Test_PSP_PortWrite8(void)
 {
     /*
     Test Case for:
-    int32 CFE_PSP_PortWrite8(cpuaddr PortAddress, uint8 ByteValue)
+    int32 PSP_PortWrite8(cpuaddr PortAddress, uint8 ByteValue)
     */
-    UtAssert_INT32_EQ(CFE_PSP_PortWrite8(0, 1), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_PortWrite8(0, 1), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_PortRead16(void)
+void Test_PSP_PortRead16(void)
 {
     /*
     Test Case for:
-    int32 CFE_PSP_PortRead16(cpuaddr PortAddress, uint16 *uint16Value)
+    int32 PSP_PortRead16(cpuaddr PortAddress, uint16 *uint16Value)
     */
     uint16 Value;
-    UtAssert_INT32_EQ(CFE_PSP_PortRead16(0, &Value), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_PortRead16(0, &Value), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_PortWrite16(void)
+void Test_PSP_PortWrite16(void)
 {
     /*
     Test Case for:
-    int32 CFE_PSP_PortWrite16(cpuaddr PortAddress, uint16 uint16Value)
+    int32 PSP_PortWrite16(cpuaddr PortAddress, uint16 uint16Value)
     */
-    UtAssert_INT32_EQ(CFE_PSP_PortWrite16(0, 1), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_PortWrite16(0, 1), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_PortRead32(void)
+void Test_PSP_PortRead32(void)
 {
     /*
     Test Case for:
-    int32 CFE_PSP_PortRead32(cpuaddr PortAddress, uint32 *uint32Value)
+    int32 PSP_PortRead32(cpuaddr PortAddress, uint32 *uint32Value)
     */
     uint32 Value;
-    UtAssert_INT32_EQ(CFE_PSP_PortRead32(0, &Value), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_PortRead32(0, &Value), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_PortWrite32(void)
+void Test_PSP_PortWrite32(void)
 {
     /*
     Test Case for:
-    int32 CFE_PSP_PortWrite32(cpuaddr PortAddress, uint32 uint32Value)
+    int32 PSP_PortWrite32(cpuaddr PortAddress, uint32 uint32Value)
     */
-    UtAssert_INT32_EQ(CFE_PSP_PortWrite32(0, 1), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_PortWrite32(0, 1), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
 /*
@@ -123,10 +123,10 @@ void Test_CFE_PSP_PortWrite32(void)
 void UtTest_Setup(void)
 {
     ADD_TEST(Test_port_notimpl_Init);
-    ADD_TEST(Test_CFE_PSP_PortRead8);
-    ADD_TEST(Test_CFE_PSP_PortWrite8);
-    ADD_TEST(Test_CFE_PSP_PortRead16);
-    ADD_TEST(Test_CFE_PSP_PortWrite16);
-    ADD_TEST(Test_CFE_PSP_PortRead32);
-    ADD_TEST(Test_CFE_PSP_PortWrite32);
+    ADD_TEST(Test_PSP_PortRead8);
+    ADD_TEST(Test_PSP_PortWrite8);
+    ADD_TEST(Test_PSP_PortRead16);
+    ADD_TEST(Test_PSP_PortWrite16);
+    ADD_TEST(Test_PSP_PortRead32);
+    ADD_TEST(Test_PSP_PortWrite32);
 }

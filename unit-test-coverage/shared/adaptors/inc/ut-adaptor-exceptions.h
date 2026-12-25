@@ -39,10 +39,10 @@
 #define UT_ADAPTOR_EXCEPTIONS_H
 
 #include "common_types.h"
-#include "cfe_psp_exceptionstorage_api.h"
+#include "psp_exceptionstorage_api.h"
 
 uint32 UT_Get_Exception_MaxEntries(void);
-uint32 UT_Get_Exception_Id(struct CFE_PSP_Exception_LogData *Buffer);
-void   UT_Generate_Exception_Context(struct CFE_PSP_Exception_LogData *Buffer, size_t Size);
+uint32 UT_Get_Exception_Id(struct PSP_Exception_LogData *Buffer);
+void   UT_Generate_Exception_Context(struct PSP_Exception_LogData *Buffer, size_t Size);
 
 #endif

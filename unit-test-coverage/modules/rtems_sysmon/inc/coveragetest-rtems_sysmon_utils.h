@@ -41,7 +41,7 @@
 #include "coveragetest-rtems_sysmon.h"
 #include "PCS_tasks.h"
 
-extern CFE_PSP_ModuleApi_t  CFE_PSP_rtems_sysmon_API;
+extern PSP_ModuleApi_t  PSP_rtems_sysmon_API;
 extern rtems_sysmon_state_t rtems_sysmon_global;
 
 typedef struct

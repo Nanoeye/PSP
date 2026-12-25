@@ -57,12 +57,12 @@ void Psp_Test_Teardown(void);
 /*
  * Test routine dedicated to coverage of each of the PSP implementation functions
  */
-void Test_CFE_PSP_Restart(void);
-void Test_CFE_PSP_Panic(void);
-void Test_CFE_PSP_FlushCaches(void);
-void Test_CFE_PSP_GetProcessorId(void);
-void Test_CFE_PSP_GetSpacecraftId(void);
-void Test_CFE_PSP_GetProcessorName(void);
+void Test_PSP_Restart(void);
+void Test_PSP_Panic(void);
+void Test_PSP_FlushCaches(void);
+void Test_PSP_GetProcessorId(void);
+void Test_PSP_GetSpacecraftId(void);
+void Test_PSP_GetProcessorName(void);
 
 void Test_OS_Application_Startup(void);
 void Test_OS_Application_Run(void);

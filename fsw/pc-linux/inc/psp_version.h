@@ -27,21 +27,21 @@
 /*
  * Development Build Macro Definitions
  */
-#define CFE_PSP_IMPL_BUILD_NUMBER   2
-#define CFE_PSP_IMPL_BUILD_BASELINE "v7.0.2"
-#define CFE_PSP_BUILD_CODENAME      "Draco" /**< @brief: Development: Code name for the current build */
+#define PSP_IMPL_BUILD_NUMBER   2
+#define PSP_IMPL_BUILD_BASELINE "v7.0.2"
+#define PSP_BUILD_CODENAME      "Draco" /**< @brief: Development: Code name for the current build */
 
 /*
  * Version Macros, see \ref cfsversions for definitions.
  */
-#define CFE_PSP_IMPL_MAJOR_VERSION 7
-#define CFE_PSP_IMPL_MINOR_VERSION 0
-#define CFE_PSP_IMPL_REVISION      2
+#define PSP_IMPL_MAJOR_VERSION 7
+#define PSP_IMPL_MINOR_VERSION 0
+#define PSP_IMPL_REVISION      2
 
 /**
  * @brief Last official release.
  */
-#define CFE_PSP_LAST_OFFICIAL "v7.0.1"
+#define PSP_LAST_OFFICIAL "v7.0.1"
 
 /*!
  * @brief Mission revision.
@@ -50,20 +50,20 @@
  * Values 1-254 are reserved for mission use to denote patches/customizations as needed. NOTE: Reserving 0 and 0xFF for
  * cFS open-source development use (pending resolution of nasa/cFS#440)
  */
-#define CFE_PSP_IMPL_MISSION_REV 0xFF
+#define PSP_IMPL_MISSION_REV 0xFF
 
 /*
  * Tools to construct version string
  */
-#define CFE_PSP_IMPL_STR_HELPER(x) #x /*!< @brief Helper function to concatenate strings from integer */
-#define CFE_PSP_IMPL_STR(x) \
-    CFE_PSP_IMPL_STR_HELPER(x) /*!< @brief Helper function to concatenate strings from integer */
+#define PSP_IMPL_STR_HELPER(x) #x /*!< @brief Helper function to concatenate strings from integer */
+#define PSP_IMPL_STR(x) \
+    PSP_IMPL_STR_HELPER(x) /*!< @brief Helper function to concatenate strings from integer */
 
 /*! @brief DEVELOPMENT Build Version Number.
  *  @details Baseline git tag + Number of commits since baseline. @n
  *  See @ref cfsversions for format differences between development and release versions.
  */
-#define CFE_PSP_IMPL_VERSION CFE_PSP_IMPL_BUILD_BASELINE "-rc" CFE_PSP_IMPL_STR(CFE_PSP_IMPL_BUILD_NUMBER) "-oss"
+#define PSP_IMPL_VERSION PSP_IMPL_BUILD_BASELINE "-rc" PSP_IMPL_STR(PSP_IMPL_BUILD_NUMBER) "-oss"
 
 /**
  * @brief Max Version String length.
@@ -71,6 +71,6 @@
  * Maximum length that a tblCRCTool version string can be.
  *
  */
-#define CFE_PSP_CFG_MAX_VERSION_STR_LEN 256
+#define PSP_CFG_MAX_VERSION_STR_LEN 256
 
 #endif

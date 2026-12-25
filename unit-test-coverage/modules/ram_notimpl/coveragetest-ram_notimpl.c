@@ -39,9 +39,9 @@
 #include "utstubs.h"
 #include "uttest.h"
 
-#include "cfe_psp.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_module.h"
+#include "psp.h"
+#include "psp_config.h"
+#include "psp_module.h"
 
 /* This does not have a header */
 extern void ram_notimpl_Init(uint32 PspModuleId);
@@ -55,61 +55,61 @@ void Test_ram_notimpl_Init(void)
     UtAssert_VOIDCALL(ram_notimpl_Init(1));
 }
 
-void Test_CFE_PSP_MemRead8(void)
+void Test_PSP_MemRead8(void)
 {
     /* Test for:
-        int32 CFE_PSP_MemRead8(cpuaddr MemoryAddress, uint8 *ByteValue)
+        int32 PSP_MemRead8(cpuaddr MemoryAddress, uint8 *ByteValue)
     */
 
     uint8 Value;
-    UtAssert_INT32_EQ(CFE_PSP_MemRead8(0, &Value), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_MemRead8(0, &Value), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_MemWrite8(void)
+void Test_PSP_MemWrite8(void)
 {
     /* Test for:
-        int32 CFE_PSP_MemWrite8(cpuaddr MemoryAddress, uint8 ByteValue)
+        int32 PSP_MemWrite8(cpuaddr MemoryAddress, uint8 ByteValue)
     */
 
-    UtAssert_INT32_EQ(CFE_PSP_MemWrite8(0, 1), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_MemWrite8(0, 1), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_MemRead16(void)
+void Test_PSP_MemRead16(void)
 {
     /* Test for:
-        int32 CFE_PSP_MemRead16(cpuaddr MemoryAddress, uint16 *uint16Value)
+        int32 PSP_MemRead16(cpuaddr MemoryAddress, uint16 *uint16Value)
     */
 
     uint16 Value;
-    UtAssert_INT32_EQ(CFE_PSP_MemRead16(0, &Value), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_MemRead16(0, &Value), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_MemWrite16(void)
+void Test_PSP_MemWrite16(void)
 {
     /* Test for:
-        int32 CFE_PSP_MemWrite16(cpuaddr MemoryAddress, uint16 uint16Value)
+        int32 PSP_MemWrite16(cpuaddr MemoryAddress, uint16 uint16Value)
     */
 
-    UtAssert_INT32_EQ(CFE_PSP_MemWrite16(0, 1), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_MemWrite16(0, 1), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_MemRead32(void)
+void Test_PSP_MemRead32(void)
 {
     /* Test for:
-        int32 CFE_PSP_MemRead32(cpuaddr MemoryAddress, uint32 *uint32Value)
+        int32 PSP_MemRead32(cpuaddr MemoryAddress, uint32 *uint32Value)
     */
 
     uint32 Value;
-    UtAssert_INT32_EQ(CFE_PSP_MemRead32(0, &Value), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_MemRead32(0, &Value), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
-void Test_CFE_PSP_MemWrite32(void)
+void Test_PSP_MemWrite32(void)
 {
     /* Test for:
-        int32 CFE_PSP_MemWrite32(cpuaddr MemoryAddress, uint32 uint32Value)
+        int32 PSP_MemWrite32(cpuaddr MemoryAddress, uint32 uint32Value)
     */
 
-    UtAssert_INT32_EQ(CFE_PSP_MemWrite32(0, 1), CFE_PSP_ERROR_NOT_IMPLEMENTED);
+    UtAssert_INT32_EQ(PSP_MemWrite32(0, 1), PSP_ERROR_NOT_IMPLEMENTED);
 }
 
 /*
@@ -123,10 +123,10 @@ void Test_CFE_PSP_MemWrite32(void)
 void UtTest_Setup(void)
 {
     ADD_TEST(Test_ram_notimpl_Init);
-    ADD_TEST(Test_CFE_PSP_MemRead8);
-    ADD_TEST(Test_CFE_PSP_MemWrite8);
-    ADD_TEST(Test_CFE_PSP_MemRead16);
-    ADD_TEST(Test_CFE_PSP_MemWrite16);
-    ADD_TEST(Test_CFE_PSP_MemRead32);
-    ADD_TEST(Test_CFE_PSP_MemWrite32);
+    ADD_TEST(Test_PSP_MemRead8);
+    ADD_TEST(Test_PSP_MemWrite8);
+    ADD_TEST(Test_PSP_MemRead16);
+    ADD_TEST(Test_PSP_MemWrite16);
+    ADD_TEST(Test_PSP_MemRead32);
+    ADD_TEST(Test_PSP_MemWrite32);
 }

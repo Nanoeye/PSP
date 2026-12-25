@@ -13,31 +13,31 @@
 
 # Build file list for library
 set(PSP_SHARED_SRCLIST
-    src/cfe_psp_error.c
-    src/cfe_psp_exceptionstorage.c
-    src/cfe_psp_latency.c
-    src/cfe_psp_memrange.c
-    src/cfe_psp_memutils.c
-    src/cfe_psp_module.c
-    src/cfe_psp_queue.c
-    src/cfe_psp_version.c
+    src/psp_error.c
+    src/psp_exceptionstorage.c
+    src/psp_latency.c
+    src/psp_memrange.c
+    src/psp_memutils.c
+    src/psp_module.c
+    src/psp_queue.c
+    src/psp_version.c
 )
 
 if (PSP_CONFIG_DEBUG_PRINTF)
     list(APPEND PSP_SHARED_SRCLIST
-        src/cfe_psp_debug.c
+        src/psp_debug.c
     )
 endif (PSP_CONFIG_DEBUG_PRINTF)
 
 # Build the shared implementation as a library
-add_library(psp-${CFE_PSP_TARGETNAME}-shared OBJECT
+add_library(psp-${PSP_TARGETNAME}-shared OBJECT
     ${PSP_SHARED_SRCLIST}
 )
 
-target_compile_definitions(psp-${CFE_PSP_TARGETNAME}-shared PRIVATE
+target_compile_definitions(psp-${PSP_TARGETNAME}-shared PRIVATE
     $<TARGET_PROPERTY:psp_module_api,INTERFACE_COMPILE_DEFINITIONS>
 )
 
-target_include_directories(psp-${CFE_PSP_TARGETNAME}-shared PRIVATE
+target_include_directories(psp-${PSP_TARGETNAME}-shared PRIVATE
     $<TARGET_PROPERTY:psp_module_api,INTERFACE_INCLUDE_DIRECTORIES>
 )

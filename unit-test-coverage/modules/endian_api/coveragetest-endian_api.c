@@ -59,7 +59,7 @@
 #include "uttest.h"
 #include "utgenstub.h"
 
-#include "cfe_psp_endian.h"
+#include "psp_endian.h"
 #include "PCS_endian.h"
 
 /* This compiles in both the generic and platform-specific implementations
@@ -96,13 +96,13 @@ extern uint64 UT_GENERIC_BE64toH(uint64 big_endian_64bits);
 extern uint64 UT_GENERIC_LE64toH(uint64 little_endian_64bits);
 
 /* Internal values from the impl that need to be accessed here */
-extern uint8_t CFE_PSP_ENDIAN_INDICATOR;
+extern uint8_t PSP_ENDIAN_INDICATOR;
 
-#define CFE_PSP_BIG_INDICATOR    0x25
-#define CFE_PSP_LITTLE_INDICATOR 0x9a
+#define PSP_BIG_INDICATOR    0x25
+#define PSP_LITTLE_INDICATOR 0x9a
 
 extern void endian_api_Init(uint32 PspModuleId);
-extern void CFE_PSP_ReportEndian(uint8 CheckValue);
+extern void PSP_ReportEndian(uint8 CheckValue);
 
 /* Define a handler for all the conversions that invokes the generic version */
 /* This means that the two implementations can be correlated */
@@ -267,11 +267,11 @@ void UT_Handler_PCS_le64toh(void *UserObj, UT_EntryKey_t FuncKey, const UT_StubC
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_HtoBE16:
- * uint16 CFE_PSP_HtoBE16(uint16 host_16bits);
+ * Test Case For: PSP_HtoBE16:
+ * uint16 PSP_HtoBE16(uint16 host_16bits);
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_HtoBE16(void)
+void Test_PSP_HtoBE16(void)
 {
     uint16       host_16bits;
     uint16       result;
@@ -283,7 +283,7 @@ void Test_CFE_PSP_HtoBE16(void)
     for (i = 0; i < sizeof(test_values) / sizeof(test_values[0]); ++i)
     {
         host_16bits = test_values[i];
-        result      = CFE_PSP_HtoBE16(host_16bits);
+        result      = PSP_HtoBE16(host_16bits);
         UtAssert_EQ(uint16, UT_GENERIC_HtoBE16(host_16bits), result);
         UtAssert_EQ(uint16, UT_WRAPPED_HtoBE16(host_16bits), result);
     }
@@ -291,11 +291,11 @@ void Test_CFE_PSP_HtoBE16(void)
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_HtoLE16:
- * uint16 CFE_PSP_HtoLE16(uint16 host_16bits);
+ * Test Case For: PSP_HtoLE16:
+ * uint16 PSP_HtoLE16(uint16 host_16bits);
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_HtoLE16(void)
+void Test_PSP_HtoLE16(void)
 {
     uint16       host_16bits;
     const uint16 test_values[] = { 0x1234, 0x5678, 0x9ABC, 0xDEF0 };
@@ -307,7 +307,7 @@ void Test_CFE_PSP_HtoLE16(void)
     for (i = 0; i < sizeof(test_values) / sizeof(test_values[0]); ++i)
     {
         host_16bits = test_values[i];
-        result      = CFE_PSP_HtoLE16(host_16bits);
+        result      = PSP_HtoLE16(host_16bits);
         UtAssert_EQ(uint16, UT_GENERIC_HtoLE16(host_16bits), result);
         UtAssert_EQ(uint16, UT_WRAPPED_HtoLE16(host_16bits), result);
     }
@@ -315,11 +315,11 @@ void Test_CFE_PSP_HtoLE16(void)
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_BE16toH:
- * uint16 CFE_PSP_BE16toH(uint16 big_endian_16bits)
+ * Test Case For: PSP_BE16toH:
+ * uint16 PSP_BE16toH(uint16 big_endian_16bits)
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_BE16toH(void)
+void Test_PSP_BE16toH(void)
 {
     uint16       big_endian_16bits;
     const uint16 test_values[] = { 0x1234, 0x5678, 0x9ABC, 0xDEF0 };
@@ -331,7 +331,7 @@ void Test_CFE_PSP_BE16toH(void)
     for (i = 0; i < sizeof(test_values) / sizeof(test_values[0]); ++i)
     {
         big_endian_16bits = test_values[i];
-        result            = CFE_PSP_BE16toH(big_endian_16bits);
+        result            = PSP_BE16toH(big_endian_16bits);
         UtAssert_EQ(uint16, UT_GENERIC_BE16toH(big_endian_16bits), result);
         UtAssert_EQ(uint16, UT_WRAPPED_BE16toH(big_endian_16bits), result);
     }
@@ -339,11 +339,11 @@ void Test_CFE_PSP_BE16toH(void)
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_LE16toH:
- * uint16 CFE_PSP_LE16toH(uint16 little_endian_16bi
+ * Test Case For: PSP_LE16toH:
+ * uint16 PSP_LE16toH(uint16 little_endian_16bi
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_LE16toH(void)
+void Test_PSP_LE16toH(void)
 {
     uint16       little_endian_16bits;
     const uint16 test_values[] = { 0x1234, 0x5678, 0x9ABC, 0xDEF0 };
@@ -355,7 +355,7 @@ void Test_CFE_PSP_LE16toH(void)
     for (i = 0; i < sizeof(test_values) / sizeof(test_values[0]); ++i)
     {
         little_endian_16bits = test_values[i];
-        result               = CFE_PSP_LE16toH(little_endian_16bits);
+        result               = PSP_LE16toH(little_endian_16bits);
         UtAssert_EQ(uint16, UT_GENERIC_LE16toH(little_endian_16bits), result);
         UtAssert_EQ(uint16, UT_WRAPPED_LE16toH(little_endian_16bits), result);
     }
@@ -363,11 +363,11 @@ void Test_CFE_PSP_LE16toH(void)
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_HtoBE32:
- * uint32 CFE_PSP_HtoBE32(uint32 host_32bits);
+ * Test Case For: PSP_HtoBE32:
+ * uint32 PSP_HtoBE32(uint32 host_32bits);
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_HtoBE32(void)
+void Test_PSP_HtoBE32(void)
 {
     uint32       host_32bits;
     const uint32 test_values[] = { 0x12345678, 0x9ABCDEF0, 0x3456789A, 0xBCDEF012 };
@@ -379,7 +379,7 @@ void Test_CFE_PSP_HtoBE32(void)
     for (i = 0; i < sizeof(test_values) / sizeof(test_values[0]); ++i)
     {
         host_32bits = test_values[i];
-        result      = CFE_PSP_HtoBE32(host_32bits);
+        result      = PSP_HtoBE32(host_32bits);
         UtAssert_EQ(uint32, UT_GENERIC_HtoBE32(host_32bits), result);
         UtAssert_EQ(uint32, UT_WRAPPED_HtoBE32(host_32bits), result);
     }
@@ -387,11 +387,11 @@ void Test_CFE_PSP_HtoBE32(void)
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_HtoLE32:
- * uint32 CFE_PSP_HtoLE32(uint32 host_32bits);
+ * Test Case For: PSP_HtoLE32:
+ * uint32 PSP_HtoLE32(uint32 host_32bits);
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_HtoLE32(void)
+void Test_PSP_HtoLE32(void)
 {
     uint32       host_32bits;
     const uint32 test_values[] = { 0x12345678, 0x9ABCDEF0, 0x3456789A, 0xBCDEF012 };
@@ -403,7 +403,7 @@ void Test_CFE_PSP_HtoLE32(void)
     for (i = 0; i < sizeof(test_values) / sizeof(test_values[0]); ++i)
     {
         host_32bits = test_values[i];
-        result      = CFE_PSP_HtoLE32(host_32bits);
+        result      = PSP_HtoLE32(host_32bits);
         UtAssert_EQ(uint32, UT_GENERIC_HtoLE32(host_32bits), result);
         UtAssert_EQ(uint32, UT_WRAPPED_HtoLE32(host_32bits), result);
     }
@@ -411,11 +411,11 @@ void Test_CFE_PSP_HtoLE32(void)
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_BE32toH:
- * uint32 CFE_PSP_BE32toH(uint32 big_endian_32bits)
+ * Test Case For: PSP_BE32toH:
+ * uint32 PSP_BE32toH(uint32 big_endian_32bits)
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_BE32toH(void)
+void Test_PSP_BE32toH(void)
 {
     uint32       big_endian_32bits;
     const uint32 test_values[] = { 0x12345678, 0x9ABCDEF0, 0x3456789A, 0xBCDEF012 };
@@ -427,7 +427,7 @@ void Test_CFE_PSP_BE32toH(void)
     for (i = 0; i < sizeof(test_values) / sizeof(test_values[0]); ++i)
     {
         big_endian_32bits = test_values[i];
-        result            = CFE_PSP_BE32toH(big_endian_32bits);
+        result            = PSP_BE32toH(big_endian_32bits);
         UtAssert_EQ(uint32, UT_GENERIC_BE32toH(big_endian_32bits), result);
         UtAssert_EQ(uint32, UT_WRAPPED_BE32toH(big_endian_32bits), result);
     }
@@ -435,11 +435,11 @@ void Test_CFE_PSP_BE32toH(void)
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_LE32toH:
- * uint32 CFE_PSP_LE32toH(uint32 little_endian_32bi
+ * Test Case For: PSP_LE32toH:
+ * uint32 PSP_LE32toH(uint32 little_endian_32bi
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_LE32toH(void)
+void Test_PSP_LE32toH(void)
 {
     uint32       little_endian_32bits;
     const uint32 test_values[] = { 0x12345678, 0x9ABCDEF0, 0x3456789A, 0xBCDEF012 };
@@ -451,7 +451,7 @@ void Test_CFE_PSP_LE32toH(void)
     for (i = 0; i < sizeof(test_values) / sizeof(test_values[0]); ++i)
     {
         little_endian_32bits = test_values[i];
-        result               = CFE_PSP_LE32toH(little_endian_32bits);
+        result               = PSP_LE32toH(little_endian_32bits);
         UtAssert_EQ(uint32, UT_GENERIC_LE32toH(little_endian_32bits), result);
         UtAssert_EQ(uint32, UT_WRAPPED_LE32toH(little_endian_32bits), result);
     }
@@ -459,11 +459,11 @@ void Test_CFE_PSP_LE32toH(void)
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_HtoBE64:
- * uint64 CFE_PSP_HtoBE64(uint64 host_64bits);
+ * Test Case For: PSP_HtoBE64:
+ * uint64 PSP_HtoBE64(uint64 host_64bits);
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_HtoBE64(void)
+void Test_PSP_HtoBE64(void)
 {
     uint64       host_64bits;
     const uint64 test_values[] = { 0x123456789ABCDEF0, 0x56789ABCDEF01234, 0x9ABCDEF012345678, 0xDEF0123456789ABC };
@@ -475,7 +475,7 @@ void Test_CFE_PSP_HtoBE64(void)
     for (i = 0; i < sizeof(test_values) / sizeof(test_values[0]); ++i)
     {
         host_64bits = test_values[i];
-        result      = CFE_PSP_HtoBE64(host_64bits);
+        result      = PSP_HtoBE64(host_64bits);
         UtAssert_EQ(uint64, UT_GENERIC_HtoBE64(host_64bits), result);
         UtAssert_EQ(uint64, UT_WRAPPED_HtoBE64(host_64bits), result);
     }
@@ -483,11 +483,11 @@ void Test_CFE_PSP_HtoBE64(void)
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_HtoLE64:
- * uint64 CFE_PSP_HtoLE64(uint64 host_64bits);
+ * Test Case For: PSP_HtoLE64:
+ * uint64 PSP_HtoLE64(uint64 host_64bits);
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_HtoLE64(void)
+void Test_PSP_HtoLE64(void)
 {
     uint64       host_64bits;
     const uint64 test_values[] = { 0x123456789ABCDEF0, 0x56789ABCDEF01234, 0x9ABCDEF012345678, 0xDEF0123456789ABC };
@@ -499,7 +499,7 @@ void Test_CFE_PSP_HtoLE64(void)
     for (i = 0; i < sizeof(test_values) / sizeof(test_values[0]); ++i)
     {
         host_64bits = test_values[i];
-        result      = CFE_PSP_HtoLE64(host_64bits);
+        result      = PSP_HtoLE64(host_64bits);
         UtAssert_EQ(uint64, UT_GENERIC_HtoLE64(host_64bits), result);
         UtAssert_EQ(uint64, UT_WRAPPED_HtoLE64(host_64bits), result);
     }
@@ -507,11 +507,11 @@ void Test_CFE_PSP_HtoLE64(void)
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_BE64toH:
- * uint64 CFE_PSP_BE64toH(uint64 big_endian_64bits)
+ * Test Case For: PSP_BE64toH:
+ * uint64 PSP_BE64toH(uint64 big_endian_64bits)
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_BE64toH(void)
+void Test_PSP_BE64toH(void)
 {
     uint64       big_endian_64bits;
     const uint64 test_values[] = { 0x123456789ABCDEF0, 0x56789ABCDEF01234, 0x9ABCDEF012345678, 0xDEF0123456789ABC };
@@ -523,7 +523,7 @@ void Test_CFE_PSP_BE64toH(void)
     for (i = 0; i < sizeof(test_values) / sizeof(test_values[0]); ++i)
     {
         big_endian_64bits = test_values[i];
-        result            = CFE_PSP_BE64toH(big_endian_64bits);
+        result            = PSP_BE64toH(big_endian_64bits);
         UtAssert_EQ(uint64, UT_GENERIC_BE64toH(big_endian_64bits), result);
         UtAssert_EQ(uint64, UT_WRAPPED_BE64toH(big_endian_64bits), result);
     }
@@ -531,11 +531,11 @@ void Test_CFE_PSP_BE64toH(void)
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_LE64toH:
- * uint64 CFE_PSP_LE64toH(uint64 little_endian_64bi
+ * Test Case For: PSP_LE64toH:
+ * uint64 PSP_LE64toH(uint64 little_endian_64bi
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_LE64toH(void)
+void Test_PSP_LE64toH(void)
 {
     uint64       little_endian_64bits;
     const uint64 test_values[] = { 0x123456789ABCDEF0, 0x56789ABCDEF01234, 0x9ABCDEF012345678, 0xDEF0123456789ABC };
@@ -547,7 +547,7 @@ void Test_CFE_PSP_LE64toH(void)
     for (i = 0; i < sizeof(test_values) / sizeof(test_values[0]); ++i)
     {
         little_endian_64bits = test_values[i];
-        result               = CFE_PSP_LE64toH(little_endian_64bits);
+        result               = PSP_LE64toH(little_endian_64bits);
         UtAssert_EQ(uint64, UT_GENERIC_LE64toH(little_endian_64bits), result);
         UtAssert_EQ(uint64, UT_WRAPPED_LE64toH(little_endian_64bits), result);
     }
@@ -555,48 +555,48 @@ void Test_CFE_PSP_LE64toH(void)
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_IsBigEndian
- * bool CFE_PSP_IsBigEndian(void)
+ * Test Case For: PSP_IsBigEndian
+ * bool PSP_IsBigEndian(void)
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_IsBigEndian(void)
+void Test_PSP_IsBigEndian(void)
 {
-    CFE_PSP_ENDIAN_INDICATOR = 0;
-    UtAssert_BOOL_FALSE(CFE_PSP_IsBigEndian());
-    CFE_PSP_ENDIAN_INDICATOR = CFE_PSP_LITTLE_INDICATOR;
-    UtAssert_BOOL_FALSE(CFE_PSP_IsBigEndian());
-    CFE_PSP_ENDIAN_INDICATOR = CFE_PSP_BIG_INDICATOR;
-    UtAssert_BOOL_TRUE(CFE_PSP_IsBigEndian());
+    PSP_ENDIAN_INDICATOR = 0;
+    UtAssert_BOOL_FALSE(PSP_IsBigEndian());
+    PSP_ENDIAN_INDICATOR = PSP_LITTLE_INDICATOR;
+    UtAssert_BOOL_FALSE(PSP_IsBigEndian());
+    PSP_ENDIAN_INDICATOR = PSP_BIG_INDICATOR;
+    UtAssert_BOOL_TRUE(PSP_IsBigEndian());
 }
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_IsLittleEndian
- * bool CFE_PSP_IsLittleEndian(void)
+ * Test Case For: PSP_IsLittleEndian
+ * bool PSP_IsLittleEndian(void)
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_IsLittleEndian(void)
+void Test_PSP_IsLittleEndian(void)
 {
-    CFE_PSP_ENDIAN_INDICATOR = 0;
-    UtAssert_BOOL_FALSE(CFE_PSP_IsLittleEndian());
-    CFE_PSP_ENDIAN_INDICATOR = CFE_PSP_LITTLE_INDICATOR;
-    UtAssert_BOOL_TRUE(CFE_PSP_IsLittleEndian());
-    CFE_PSP_ENDIAN_INDICATOR = CFE_PSP_BIG_INDICATOR;
-    UtAssert_BOOL_FALSE(CFE_PSP_IsLittleEndian());
+    PSP_ENDIAN_INDICATOR = 0;
+    UtAssert_BOOL_FALSE(PSP_IsLittleEndian());
+    PSP_ENDIAN_INDICATOR = PSP_LITTLE_INDICATOR;
+    UtAssert_BOOL_TRUE(PSP_IsLittleEndian());
+    PSP_ENDIAN_INDICATOR = PSP_BIG_INDICATOR;
+    UtAssert_BOOL_FALSE(PSP_IsLittleEndian());
 }
 
 /*
  * ----------------------------------------------------
- * Test Case For: CFE_PSP_ReportEndian
- * void CFE_PSP_ReportEndian(uint8 CheckValue)
+ * Test Case For: PSP_ReportEndian
+ * void PSP_ReportEndian(uint8 CheckValue)
  * ----------------------------------------------------
  */
-void Test_CFE_PSP_ReportEndian(void)
+void Test_PSP_ReportEndian(void)
 {
     /* this has no outputs but prints a different message depending on the check value */
-    UtAssert_VOIDCALL(CFE_PSP_ReportEndian(0));
-    UtAssert_VOIDCALL(CFE_PSP_ReportEndian(CFE_PSP_LITTLE_INDICATOR));
-    UtAssert_VOIDCALL(CFE_PSP_ReportEndian(CFE_PSP_BIG_INDICATOR));
+    UtAssert_VOIDCALL(PSP_ReportEndian(0));
+    UtAssert_VOIDCALL(PSP_ReportEndian(PSP_LITTLE_INDICATOR));
+    UtAssert_VOIDCALL(PSP_ReportEndian(PSP_BIG_INDICATOR));
 }
 
 /*
@@ -627,20 +627,20 @@ void ResetTest(void)
 void UtTest_Setup(void)
 {
     ADD_TEST(Test_endian_api_Init);
-    ADD_TEST(Test_CFE_PSP_ReportEndian);
-    ADD_TEST(Test_CFE_PSP_IsBigEndian);
-    ADD_TEST(Test_CFE_PSP_IsLittleEndian);
+    ADD_TEST(Test_PSP_ReportEndian);
+    ADD_TEST(Test_PSP_IsBigEndian);
+    ADD_TEST(Test_PSP_IsLittleEndian);
 
-    ADD_TEST(Test_CFE_PSP_HtoBE16);
-    ADD_TEST(Test_CFE_PSP_HtoLE16);
-    ADD_TEST(Test_CFE_PSP_BE16toH);
-    ADD_TEST(Test_CFE_PSP_LE16toH);
-    ADD_TEST(Test_CFE_PSP_HtoBE32);
-    ADD_TEST(Test_CFE_PSP_HtoLE32);
-    ADD_TEST(Test_CFE_PSP_BE32toH);
-    ADD_TEST(Test_CFE_PSP_LE32toH);
-    ADD_TEST(Test_CFE_PSP_HtoBE64);
-    ADD_TEST(Test_CFE_PSP_HtoLE64);
-    ADD_TEST(Test_CFE_PSP_BE64toH);
-    ADD_TEST(Test_CFE_PSP_LE64toH);
+    ADD_TEST(Test_PSP_HtoBE16);
+    ADD_TEST(Test_PSP_HtoLE16);
+    ADD_TEST(Test_PSP_BE16toH);
+    ADD_TEST(Test_PSP_LE16toH);
+    ADD_TEST(Test_PSP_HtoBE32);
+    ADD_TEST(Test_PSP_HtoLE32);
+    ADD_TEST(Test_PSP_BE32toH);
+    ADD_TEST(Test_PSP_LE32toH);
+    ADD_TEST(Test_PSP_HtoBE64);
+    ADD_TEST(Test_PSP_HtoLE64);
+    ADD_TEST(Test_PSP_BE64toH);
+    ADD_TEST(Test_PSP_LE64toH);
 }

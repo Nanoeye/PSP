@@ -26,7 +26,7 @@
 - See <https://github.com/nasa/PSP/pull/450> and <https://github.com/nasa/PSP/pull/448>
 
 ## Development Build: equuleus-rc1+dev55
-- rename parameter in CFE_PSP_MemSet handler to align with stub and actual code
+- rename parameter in PSP_MemSet handler to align with stub and actual code
 - See <https://github.com/nasa/PSP/pull/441>
 
 ## Development Build: equuleus-rc1+dev49
@@ -75,7 +75,7 @@
 - See <https://github.com/nasa/PSP/pull/386>
 
 ## Development Build: v1.6.0-rc4+dev67
-- Squash constParameter warning in linux cfe_psp_memory.c
+- Squash constParameter warning in linux psp_memory.c
 - Remove obsolete _USING_RTEMS_INCLUDES_
 - See <https://github.com/nasa/PSP/pull/374> and <https://github.com/nasa/PSP/pull/372>
 
@@ -101,7 +101,7 @@
 
 ## Development Build: v1.6.0-rc4+dev41
 
-- Add CFE_PSP_StatusToString and CFE_PSP_STATUS_C
+- Add PSP_StatusToString and PSP_STATUS_C
 - See <https://github.com/nasa/cFS/pull/505>
 
 ## Development Build: v1.6.0-rc4+dev38
@@ -152,10 +152,10 @@
 ## Development Build: v1.5.0-rc1+dev112
 
 - Cleans up stale code from the previous methods of generating 1Hz. Adds a new PSP module that instantiates an OSAL abstract timebase for use with cFE services. This single module is used across all psp implementations (mcp750, pc-linux, pc-rtems). Results in 1Hz timing tick on MCP750 will be more accurate. No changes to Linux or RTEMS
-- Fixes segfaults when `CFE_PSP_Port` routines are invoked on Linux.
-- Converts `cfe_psp_ram.c` and `cfe_psp_port.c` into modular components and removes from the "shared" directory. The existing implementations become the corresponding "direct" module, and are enabled based on the psp module selection. Adds a "notimpl" variant where all the functions return `CFE_PSP_ERR_NOT_IMPLEMENTED`. This is used on Linux
+- Fixes segfaults when `PSP_Port` routines are invoked on Linux.
+- Converts `psp_ram.c` and `psp_port.c` into modular components and removes from the "shared" directory. The existing implementations become the corresponding "direct" module, and are enabled based on the psp module selection. Adds a "notimpl" variant where all the functions return `PSP_ERR_NOT_IMPLEMENTED`. This is used on Linux
 or any other system where direct access is not possible.  Renames the existing `eeprom_stub` module to be `eeprom_notimpl` for consistency and to avoid confusion with the unit test stubs.
-- Implements two PSP modules to provide `CFE_PSP_GetTime` and `CFE_PSP_GetTimeBase`, one for POSIX-compliant RTOS using `clock_gettime()` and the other specifically for PowerPC processors on VxWorks that have the `vxTimeBaseGet()` routine. Clarifies and documents the difference and use cases for `CFE_PSP_GetTime` and `CFE_PSP_GetTimeBase`. No impact to behavior.
+- Implements two PSP modules to provide `PSP_GetTime` and `PSP_GetTimeBase`, one for POSIX-compliant RTOS using `clock_gettime()` and the other specifically for PowerPC processors on VxWorks that have the `vxTimeBaseGet()` routine. Clarifies and documents the difference and use cases for `PSP_GetTime` and `PSP_GetTimeBase`. No impact to behavior.
 - Adds a coverage test for the VxWorks PSP timebase module and provides an example of how this can be implemented for other modules.
 - See <https://github.com/nasa/PSP/pull/289> and <https://github.com/nasa/cFS/pull/238>
 
@@ -163,13 +163,13 @@ or any other system where direct access is not possible.  Renames the existing `
 
 - Removes unnecessary global config structure `Target_PspConfigData` and associated elements in favor of the new version API.
 - The mem pool stats TLM command now works on 64-bit Linux and sends out the expected telemetry packet.
-Converts `CFE_PSP_MemoryTable` to internal object (instead of external) that should only be accessed via the PSP API. Replace `uint32`s with `size_t`. Use full range (SIZE_MAX) in the Linux/RTEMS implementation.
+Converts `PSP_MemoryTable` to internal object (instead of external) that should only be accessed via the PSP API. Replace `uint32`s with `size_t`. Use full range (SIZE_MAX) in the Linux/RTEMS implementation.
 - See <https://github.com/nasa/PSP/pull/288> and <https://github.com/nasa/cFS/pull/233>
 
 ## Development Build: v1.5.0-rc1+dev95
 
-- Includes `cfe_psp_version.c` in the cmake source list, which was mistakenly omitted previously.
-- Applied the patch and confirmed that CS Cmake unit tests build. Unit tests relying on `CFE_PSP_GetKernelTextSegmentInfo` will build.
+- Includes `psp_version.c` in the cmake source list, which was mistakenly omitted previously.
+- Applied the patch and confirmed that CS Cmake unit tests build. Unit tests relying on `PSP_GetKernelTextSegmentInfo` will build.
 - See <https://github.com/nasa/PSP/pull/279>
 
 ## Development Build: v1.5.0-rc1+dev90
@@ -205,7 +205,7 @@ Converts `CFE_PSP_MemoryTable` to internal object (instead of external) that sho
 
 - Add `Security.md` with instructions on reporting vulnerabilities.
 - Rename `UT_ClearForceFail` as `UT_ClearDefaultValue` to reflect <https://github.com/nasa/osal/issues/724>
-- Remove unused elements in `CFE_PSP_ModuleType_t` enum to avoids irregular enum warning
+- Remove unused elements in `PSP_ModuleType_t` enum to avoids irregular enum warning
 - See <https://github.com/nasa/PSP/pull/243>
 
 ## Development Build: 1.5.0-rc1+dev50
@@ -257,7 +257,7 @@ Converts `CFE_PSP_MemoryTable` to internal object (instead of external) that sho
 
 ## Development Build: 1.5.0-rc1+dev6
 
-- Adds CFE_PSP_GetProcessorName
+- Adds PSP_GetProcessorName
 - Removes classic make artifacts
 - See <https://github.com/nasa/PSP/pull/190>
 
@@ -269,7 +269,7 @@ Converts `CFE_PSP_MemoryTable` to internal object (instead of external) that sho
 ## Development Build: 1.4.0+dev71
 
 - Restructure code to make more amicable for rebuilding in a unit test environment. No major changes, primarily just shifting code between locations/headers to support unit testing.
--  Adds a char element `Version` to `CFE_PSP_VersionInfo_t` containing the version number expressed as a string. Defines new macros for the Build Number and the Build Baseline.
+-  Adds a char element `Version` to `PSP_VersionInfo_t` containing the version number expressed as a string. Defines new macros for the Build Number and the Build Baseline.
 - See <https://github.com/nasa/PSP/pull/176>
 
 ## Development Build: 1.4.14

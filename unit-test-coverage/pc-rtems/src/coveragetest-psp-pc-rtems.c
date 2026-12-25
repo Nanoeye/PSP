@@ -30,43 +30,43 @@ void Psp_Test_Teardown(void)
 void UtTest_Setup(void)
 {
     /* Coverage test cases for cfs_psp_exception.c */
-    ADD_TEST(CFE_PSP_AttachExceptions);
-    ADD_TEST(CFE_PSP_ExceptionGetSummary_Impl);
-    ADD_TEST(CFE_PSP_SetDefaultExceptionEnvironment);
+    ADD_TEST(PSP_AttachExceptions);
+    ADD_TEST(PSP_ExceptionGetSummary_Impl);
+    ADD_TEST(PSP_SetDefaultExceptionEnvironment);
 
     /* Coverage test cases for cfs_psp_memory.c */
-    ADD_TEST(CFE_PSP_GetCDSSize);
-    ADD_TEST(CFE_PSP_WriteToCDS);
-    ADD_TEST(CFE_PSP_ReadFromCDS);
-    ADD_TEST(CFE_PSP_GetResetArea);
-    ADD_TEST(CFE_PSP_GetUserReservedArea);
-    ADD_TEST(CFE_PSP_GetVolatileDiskMem);
-    ADD_TEST(CFE_PSP_SetupReservedMemoryMap);
-    ADD_TEST(CFE_PSP_InitProcessorReservedMemory);
-    ADD_TEST(CFE_PSP_GetKernelTextSegmentInfo);
-    ADD_TEST(CFE_PSP_GetCFETextSegmentInfo);
+    ADD_TEST(PSP_GetCDSSize);
+    ADD_TEST(PSP_WriteToCDS);
+    ADD_TEST(PSP_ReadFromCDS);
+    ADD_TEST(PSP_GetResetArea);
+    ADD_TEST(PSP_GetUserReservedArea);
+    ADD_TEST(PSP_GetVolatileDiskMem);
+    ADD_TEST(PSP_SetupReservedMemoryMap);
+    ADD_TEST(PSP_InitProcessorReservedMemory);
+    ADD_TEST(PSP_GetKernelTextSegmentInfo);
+    ADD_TEST(PSP_GetCFETextSegmentInfo);
 
     /* Coverage test cases for cfs_psp_ssr.c */
-    ADD_TEST(CFE_PSP_InitSSR);
+    ADD_TEST(PSP_InitSSR);
 
     /* Coverage test cases for cfs_psp_start.c */
-    ADD_TEST(CFE_PSP_Setup);
+    ADD_TEST(PSP_Setup);
     ADD_TEST(OS_Application_Startup);
-    ADD_TEST(CFE_PSP_Main);
+    ADD_TEST(PSP_Main);
 
     /* Coverage test cases for cfs_psp_support.c */
-    ADD_TEST(CFE_PSP_Restart);
-    ADD_TEST(CFE_PSP_Panic);
-    ADD_TEST(CFE_PSP_FlushCaches);
-    ADD_TEST(CFE_PSP_GetProcessorId);
-    ADD_TEST(CFE_PSP_GetSpacecraftId);
-    ADD_TEST(CFE_PSP_GetProcessorName);
+    ADD_TEST(PSP_Restart);
+    ADD_TEST(PSP_Panic);
+    ADD_TEST(PSP_FlushCaches);
+    ADD_TEST(PSP_GetProcessorId);
+    ADD_TEST(PSP_GetSpacecraftId);
+    ADD_TEST(PSP_GetProcessorName);
 
     /* Coverage test cases for cfs_psp_watchdog.c */
-    ADD_TEST(CFE_PSP_WatchdogInit);
-    ADD_TEST(CFE_PSP_WatchdogEnable);
-    ADD_TEST(CFE_PSP_WatchdogDisable);
-    ADD_TEST(CFE_PSP_WatchdogService);
-    ADD_TEST(CFE_PSP_WatchdogGet);
-    ADD_TEST(CFE_PSP_WatchdogSet);
+    ADD_TEST(PSP_WatchdogInit);
+    ADD_TEST(PSP_WatchdogEnable);
+    ADD_TEST(PSP_WatchdogDisable);
+    ADD_TEST(PSP_WatchdogService);
+    ADD_TEST(PSP_WatchdogGet);
+    ADD_TEST(PSP_WatchdogSet);
 }

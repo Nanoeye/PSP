@@ -45,7 +45,7 @@
 /*
  * Reference to the API entry point for the module
  */
-const CFE_PSP_ModuleApi_t *TgtAPI = &CFE_PSP_rtems_sysmon_API;
+const PSP_ModuleApi_t *TgtAPI = &PSP_rtems_sysmon_API;
 PCS_Timestamp_Control      PCS_CPU_usage_Uptime_at_last_reset;
 
 void Test_Init_Nominal(void)
@@ -72,19 +72,19 @@ void Test_Task_Nominal(void)
 void Test_Entry_Nominal(void)
 {
     int32                   StatusCode;
-    CFE_PSP_IODriver_API_t *EntryAPI = TgtAPI->ExtendedApi;
+    PSP_IODriver_API_t *EntryAPI = TgtAPI->ExtendedApi;
 
     /* Nominal Case: Aggregate Subsystem */
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_NOOP, 0, 0, CFE_PSP_IODriver_U32ARG(0));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR_NOT_IMPLEMENTED, "Nominal Case: Aggregate Subsystem");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_NOOP, 0, 0, PSP_IODriver_U32ARG(0));
+    UtAssert_True(StatusCode == PSP_ERROR_NOT_IMPLEMENTED, "Nominal Case: Aggregate Subsystem");
 
     /* Nominal Case: Cpuload Subsystem */
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_NOOP, 1, 0, CFE_PSP_IODriver_U32ARG(0));
-    UtAssert_True(StatusCode == CFE_PSP_SUCCESS, "Nominal Case: Cpuload Subsystem");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_NOOP, 1, 0, PSP_IODriver_U32ARG(0));
+    UtAssert_True(StatusCode == PSP_SUCCESS, "Nominal Case: Cpuload Subsystem");
 
     /* Nominal Case: No Subsystem */
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_NOOP, 2, 0, CFE_PSP_IODriver_U32ARG(0));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR_NOT_IMPLEMENTED, "Nominal Case: No Subsystem");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_NOOP, 2, 0, PSP_IODriver_U32ARG(0));
+    UtAssert_True(StatusCode == PSP_ERROR_NOT_IMPLEMENTED, "Nominal Case: No Subsystem");
 }
 
 void Test_Aggregate_Nominal(void)
@@ -92,179 +92,179 @@ void Test_Aggregate_Nominal(void)
     int32 StatusCode;
     int32 IsRunningStatus;
 
-    CFE_PSP_IODriver_AdcCode_t    Sample;
-    CFE_PSP_IODriver_AnalogRdWr_t RdWr = { .NumChannels = 1, .Samples = &Sample };
+    PSP_IODriver_AdcCode_t    Sample;
+    PSP_IODriver_AnalogRdWr_t RdWr = { .NumChannels = 1, .Samples = &Sample };
 
-    CFE_PSP_IODriver_Direction_t QueryDirArg;
-    CFE_PSP_IODriver_API_t      *EntryAPI = TgtAPI->ExtendedApi;
-
-    /* Nominal Case: Aggregate Dispatch Noop CMD (Not Impl) */
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_NOOP, 0, 0, CFE_PSP_IODriver_U32ARG(0)); /* Entry Point */
-    UtAssert_True(StatusCode == CFE_PSP_ERROR_NOT_IMPLEMENTED, "Nominal Case: IO Driver NOOP");
+    PSP_IODriver_Direction_t QueryDirArg;
+    PSP_IODriver_API_t      *EntryAPI = TgtAPI->ExtendedApi;
 
     /* Nominal Case: Aggregate Dispatch Noop CMD (Not Impl) */
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_ANALOG_IO_NOOP, 0, 0, CFE_PSP_IODriver_U32ARG(0));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR_NOT_IMPLEMENTED, "Nominal Case:  ANALOG IO NOOP");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_NOOP, 0, 0, PSP_IODriver_U32ARG(0)); /* Entry Point */
+    UtAssert_True(StatusCode == PSP_ERROR_NOT_IMPLEMENTED, "Nominal Case: IO Driver NOOP");
+
+    /* Nominal Case: Aggregate Dispatch Noop CMD (Not Impl) */
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_ANALOG_IO_NOOP, 0, 0, PSP_IODriver_U32ARG(0));
+    UtAssert_True(StatusCode == PSP_ERROR_NOT_IMPLEMENTED, "Nominal Case:  ANALOG IO NOOP");
 
     /* Nominal Case: Start RTEMS Sysmon */
-    StatusCode      = EntryAPI->DeviceCommand(CFE_PSP_IODriver_SET_RUNNING, 0, 0, CFE_PSP_IODriver_U32ARG(1));
-    IsRunningStatus = EntryAPI->DeviceCommand(CFE_PSP_IODriver_GET_RUNNING, 0, 0, CFE_PSP_IODriver_U32ARG(1));
-    UtAssert_True(StatusCode == CFE_PSP_SUCCESS, "Nominal Case: Start RTEMS Sysmon");
+    StatusCode      = EntryAPI->DeviceCommand(PSP_IODriver_SET_RUNNING, 0, 0, PSP_IODriver_U32ARG(1));
+    IsRunningStatus = EntryAPI->DeviceCommand(PSP_IODriver_GET_RUNNING, 0, 0, PSP_IODriver_U32ARG(1));
+    UtAssert_True(StatusCode == PSP_SUCCESS, "Nominal Case: Start RTEMS Sysmon");
     UtAssert_True(IsRunningStatus == true, "Nominal Case: RTEMS Sysmon running status set");
 
     /* Nominal Case: RTEMS Sysmon already running */
-    StatusCode      = EntryAPI->DeviceCommand(CFE_PSP_IODriver_SET_RUNNING, 0, 0, CFE_PSP_IODriver_U32ARG(1));
-    IsRunningStatus = EntryAPI->DeviceCommand(CFE_PSP_IODriver_GET_RUNNING, 0, 0, CFE_PSP_IODriver_U32ARG(1));
-    UtAssert_True(StatusCode == CFE_PSP_SUCCESS, "Nominal Case: RTEMS Sysmon Already Running");
+    StatusCode      = EntryAPI->DeviceCommand(PSP_IODriver_SET_RUNNING, 0, 0, PSP_IODriver_U32ARG(1));
+    IsRunningStatus = EntryAPI->DeviceCommand(PSP_IODriver_GET_RUNNING, 0, 0, PSP_IODriver_U32ARG(1));
+    UtAssert_True(StatusCode == PSP_SUCCESS, "Nominal Case: RTEMS Sysmon Already Running");
     UtAssert_True(IsRunningStatus == true, "Nominal Case: RTEMS Sysmon running status already set");
 
     /* Nominal Case: Stop RTEMS Sysmon */
-    StatusCode      = EntryAPI->DeviceCommand(CFE_PSP_IODriver_SET_RUNNING, 0, 0, CFE_PSP_IODriver_U32ARG(0));
-    IsRunningStatus = EntryAPI->DeviceCommand(CFE_PSP_IODriver_GET_RUNNING, 0, 0, CFE_PSP_IODriver_U32ARG(1));
-    UtAssert_True(StatusCode == CFE_PSP_SUCCESS, "Nominal Case: Stop RTEMS Sysmon");
+    StatusCode      = EntryAPI->DeviceCommand(PSP_IODriver_SET_RUNNING, 0, 0, PSP_IODriver_U32ARG(0));
+    IsRunningStatus = EntryAPI->DeviceCommand(PSP_IODriver_GET_RUNNING, 0, 0, PSP_IODriver_U32ARG(1));
+    UtAssert_True(StatusCode == PSP_SUCCESS, "Nominal Case: Stop RTEMS Sysmon");
     UtAssert_True(IsRunningStatus == false, "Nominal Case: RTEMS Sysmon running status disabled");
 
     /* Nominal Case: RTEMS Sysmon already stop */
-    StatusCode      = EntryAPI->DeviceCommand(CFE_PSP_IODriver_SET_RUNNING, 0, 0, CFE_PSP_IODriver_U32ARG(0));
-    IsRunningStatus = EntryAPI->DeviceCommand(CFE_PSP_IODriver_GET_RUNNING, 0, 0, CFE_PSP_IODriver_U32ARG(1));
-    UtAssert_True(StatusCode == CFE_PSP_SUCCESS, "Nominal Case: RTEMS Sysmon already stopped");
+    StatusCode      = EntryAPI->DeviceCommand(PSP_IODriver_SET_RUNNING, 0, 0, PSP_IODriver_U32ARG(0));
+    IsRunningStatus = EntryAPI->DeviceCommand(PSP_IODriver_GET_RUNNING, 0, 0, PSP_IODriver_U32ARG(1));
+    UtAssert_True(StatusCode == PSP_SUCCESS, "Nominal Case: RTEMS Sysmon already stopped");
     UtAssert_True(IsRunningStatus == false, "Nominal Case: RTEMS Sysmon running status already disabled");
 
     /* Nominal Case: Set Configuration (Not Impl) */
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_SET_CONFIGURATION, 0, 0, CFE_PSP_IODriver_U32ARG(0));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR_NOT_IMPLEMENTED, "Nominal Case: Set Configuration");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_SET_CONFIGURATION, 0, 0, PSP_IODriver_U32ARG(0));
+    UtAssert_True(StatusCode == PSP_ERROR_NOT_IMPLEMENTED, "Nominal Case: Set Configuration");
 
     /* Nominal Case: Get Configuration (Not Impl) */
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_GET_CONFIGURATION, 0, 0, CFE_PSP_IODriver_U32ARG(0));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR_NOT_IMPLEMENTED, "Nominal Case: Get Configuration");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_GET_CONFIGURATION, 0, 0, PSP_IODriver_U32ARG(0));
+    UtAssert_True(StatusCode == PSP_ERROR_NOT_IMPLEMENTED, "Nominal Case: Get Configuration");
 
     /* Nominal Case: Look Up per-cpu Subsystem */
     StatusCode =
-        EntryAPI->DeviceCommand(CFE_PSP_IODriver_LOOKUP_SUBSYSTEM, 0, 0, CFE_PSP_IODriver_CONST_STR("per-cpu"));
+        EntryAPI->DeviceCommand(PSP_IODriver_LOOKUP_SUBSYSTEM, 0, 0, PSP_IODriver_CONST_STR("per-cpu"));
     UtAssert_True(StatusCode == 1, "Nominal Case: Look up per-cpu subsytem");
 
     /* Nominal Case: Look Up aggregate Subsystem */
     StatusCode =
-        EntryAPI->DeviceCommand(CFE_PSP_IODriver_LOOKUP_SUBSYSTEM, 0, 0, CFE_PSP_IODriver_CONST_STR("aggregate"));
+        EntryAPI->DeviceCommand(PSP_IODriver_LOOKUP_SUBSYSTEM, 0, 0, PSP_IODriver_CONST_STR("aggregate"));
     UtAssert_True(StatusCode == 0, "Nominal Case: Look up aggregate subsytem");
 
     /* Nominal Case: Look Up cpu-load subchannel */
     StatusCode =
-        EntryAPI->DeviceCommand(CFE_PSP_IODriver_LOOKUP_SUBCHANNEL, 0, 0, CFE_PSP_IODriver_CONST_STR("cpu-load"));
+        EntryAPI->DeviceCommand(PSP_IODriver_LOOKUP_SUBCHANNEL, 0, 0, PSP_IODriver_CONST_STR("cpu-load"));
     UtAssert_True(StatusCode == 0, "Nominal Case: Look up cpu-load subchannel");
 
     /* Nominal Case: Query Direction */
-    QueryDirArg = CFE_PSP_IODriver_Direction_DISABLED;
-    StatusCode  = EntryAPI->DeviceCommand(CFE_PSP_IODriver_QUERY_DIRECTION, 0, 0, CFE_PSP_IODriver_VPARG(&QueryDirArg));
-    UtAssert_True(StatusCode == CFE_PSP_SUCCESS, "Nominal Case: RTEMS Sysmon Driver Query Direction Status Code");
-    UtAssert_True(QueryDirArg == CFE_PSP_IODriver_Direction_INPUT_ONLY,
+    QueryDirArg = PSP_IODriver_Direction_DISABLED;
+    StatusCode  = EntryAPI->DeviceCommand(PSP_IODriver_QUERY_DIRECTION, 0, 0, PSP_IODriver_VPARG(&QueryDirArg));
+    UtAssert_True(StatusCode == PSP_SUCCESS, "Nominal Case: RTEMS Sysmon Driver Query Direction Status Code");
+    UtAssert_True(QueryDirArg == PSP_IODriver_Direction_INPUT_ONLY,
                   "Nominal Case: RTEMS Sysmon Direction (INPUT ONLY)");
 
     /* Nominal Case: Analog IO Read Channel */
     Sample     = -1;
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_ANALOG_IO_READ_CHANNELS, 0, 0, CFE_PSP_IODriver_VPARG(&RdWr));
-    UtAssert_True(StatusCode == CFE_PSP_SUCCESS, "Nominal Case: RTEMS Sysmon Aggregate CPU Load Status Code");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_ANALOG_IO_READ_CHANNELS, 0, 0, PSP_IODriver_VPARG(&RdWr));
+    UtAssert_True(StatusCode == PSP_SUCCESS, "Nominal Case: RTEMS Sysmon Aggregate CPU Load Status Code");
     UtAssert_True(Sample == 0, "Nominal Case: RTEMS Sysmon Aggregate CPU");
 }
 
 void Test_Aggregate_Error(void)
 {
-    CFE_PSP_IODriver_API_t       *EntryAPI = TgtAPI->ExtendedApi;
+    PSP_IODriver_API_t       *EntryAPI = TgtAPI->ExtendedApi;
     int32                         StatusCode;
     int32                         IsRunningStatus;
-    CFE_PSP_IODriver_AdcCode_t    Sample;
-    CFE_PSP_IODriver_AnalogRdWr_t RdWr = { .NumChannels = 1, .Samples = &Sample };
+    PSP_IODriver_AdcCode_t    Sample;
+    PSP_IODriver_AnalogRdWr_t RdWr = { .NumChannels = 1, .Samples = &Sample };
 
     /* Error Case: Look Up Subsystem Not Found */
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_LOOKUP_SUBSYSTEM, 0, 0, CFE_PSP_IODriver_CONST_STR("Empty"));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR_NOT_IMPLEMENTED, "Error Case: Subsystem Not Found");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_LOOKUP_SUBSYSTEM, 0, 0, PSP_IODriver_CONST_STR("Empty"));
+    UtAssert_True(StatusCode == PSP_ERROR_NOT_IMPLEMENTED, "Error Case: Subsystem Not Found");
 
     /* Error Case: Look Up Subchannel Not Found */
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_LOOKUP_SUBCHANNEL, 0, 0, CFE_PSP_IODriver_CONST_STR("Empty"));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR_NOT_IMPLEMENTED, "Error Case: Subchannel Not Found");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_LOOKUP_SUBCHANNEL, 0, 0, PSP_IODriver_CONST_STR("Empty"));
+    UtAssert_True(StatusCode == PSP_ERROR_NOT_IMPLEMENTED, "Error Case: Subchannel Not Found");
 
     /* Error Case: NULL Query Direction */
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_QUERY_DIRECTION, 0, 0, CFE_PSP_IODriver_VPARG(NULL));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR_NOT_IMPLEMENTED, "Error Case: NULL Query Direction Status Code");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_QUERY_DIRECTION, 0, 0, PSP_IODriver_VPARG(NULL));
+    UtAssert_True(StatusCode == PSP_ERROR_NOT_IMPLEMENTED, "Error Case: NULL Query Direction Status Code");
 
     /* Error Case: Analog IO Read, Wrong Channel Number */
     Sample           = -1;
     RdWr.NumChannels = 0;
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_ANALOG_IO_READ_CHANNELS, 0, 0, CFE_PSP_IODriver_VPARG(&RdWr));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR_NOT_IMPLEMENTED, "Error Case: Analog IO Read, Wrong Channel Number");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_ANALOG_IO_READ_CHANNELS, 0, 0, PSP_IODriver_VPARG(&RdWr));
+    UtAssert_True(StatusCode == PSP_ERROR_NOT_IMPLEMENTED, "Error Case: Analog IO Read, Wrong Channel Number");
 
     /* Error Case: Analog IO Read, Wrong Channel Subchannel */
     Sample           = -1;
     RdWr.NumChannels = 1;
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_ANALOG_IO_READ_CHANNELS, 0, 5, CFE_PSP_IODriver_VPARG(&RdWr));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR_NOT_IMPLEMENTED, "Error Case: Analog IO Read, Wrong Subchannel");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_ANALOG_IO_READ_CHANNELS, 0, 5, PSP_IODriver_VPARG(&RdWr));
+    UtAssert_True(StatusCode == PSP_ERROR_NOT_IMPLEMENTED, "Error Case: Analog IO Read, Wrong Subchannel");
 
     /* Error Case: Command Code Not Found */
-    StatusCode = EntryAPI->DeviceCommand(40, 0, 0, CFE_PSP_IODriver_U32ARG(0));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR_NOT_IMPLEMENTED, "Error Case: Aggregated Substem, Bad Command Code");
+    StatusCode = EntryAPI->DeviceCommand(40, 0, 0, PSP_IODriver_U32ARG(0));
+    UtAssert_True(StatusCode == PSP_ERROR_NOT_IMPLEMENTED, "Error Case: Aggregated Substem, Bad Command Code");
 
     /* Error Case: Unable To Create Child Process */
     UT_SetDeferredRetcode(UT_KEY(PCS_rtems_task_create), 1, OS_ERROR);
-    StatusCode      = EntryAPI->DeviceCommand(CFE_PSP_IODriver_SET_RUNNING, 0, 0, CFE_PSP_IODriver_U32ARG(1));
-    IsRunningStatus = EntryAPI->DeviceCommand(CFE_PSP_IODriver_GET_RUNNING, 0, 0, CFE_PSP_IODriver_U32ARG(1));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR, "Error Case: Creating Child Process, Status Code");
+    StatusCode      = EntryAPI->DeviceCommand(PSP_IODriver_SET_RUNNING, 0, 0, PSP_IODriver_U32ARG(1));
+    IsRunningStatus = EntryAPI->DeviceCommand(PSP_IODriver_GET_RUNNING, 0, 0, PSP_IODriver_U32ARG(1));
+    UtAssert_True(StatusCode == PSP_ERROR, "Error Case: Creating Child Process, Status Code");
     UtAssert_True(IsRunningStatus == false, "Error Case: Creating Child Process, Running Status");
 
     /* Error Case: Unable To Start Child Process */
     UT_SetDeferredRetcode(UT_KEY(PCS_rtems_task_create), 1, RTEMS_SUCCESSFUL);
     UT_SetDeferredRetcode(UT_KEY(PCS_rtems_task_start), 1, OS_ERROR);
-    StatusCode      = EntryAPI->DeviceCommand(CFE_PSP_IODriver_SET_RUNNING, 0, 0, CFE_PSP_IODriver_U32ARG(1));
-    IsRunningStatus = EntryAPI->DeviceCommand(CFE_PSP_IODriver_GET_RUNNING, 0, 0, CFE_PSP_IODriver_U32ARG(1));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR, "Error Case: Creating Starting Child Process, Status Code");
+    StatusCode      = EntryAPI->DeviceCommand(PSP_IODriver_SET_RUNNING, 0, 0, PSP_IODriver_U32ARG(1));
+    IsRunningStatus = EntryAPI->DeviceCommand(PSP_IODriver_GET_RUNNING, 0, 0, PSP_IODriver_U32ARG(1));
+    UtAssert_True(StatusCode == PSP_ERROR, "Error Case: Creating Starting Child Process, Status Code");
     UtAssert_True(IsRunningStatus == false, "Error Case: Creating Starting Child Process, Running Status");
 }
 
 void Test_Dispatch_Cpuload_Nominal(void)
 {
-    CFE_PSP_IODriver_API_t       *EntryAPI = TgtAPI->ExtendedApi;
-    CFE_PSP_IODriver_AdcCode_t    Sample[2];
-    CFE_PSP_IODriver_AnalogRdWr_t RdWr = { .NumChannels = 1, .Samples = Sample };
+    PSP_IODriver_API_t       *EntryAPI = TgtAPI->ExtendedApi;
+    PSP_IODriver_AdcCode_t    Sample[2];
+    PSP_IODriver_AnalogRdWr_t RdWr = { .NumChannels = 1, .Samples = Sample };
     int32                         StatusCode;
 
     /* Nominal Case: Dispatch IO Driver NOOP */
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_NOOP, 1, 0, CFE_PSP_IODriver_U32ARG(1));
-    UtAssert_True(StatusCode == CFE_PSP_SUCCESS, "Nominal Case: Dispatch IO Driver NOOP ");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_NOOP, 1, 0, PSP_IODriver_U32ARG(1));
+    UtAssert_True(StatusCode == PSP_SUCCESS, "Nominal Case: Dispatch IO Driver NOOP ");
 
     /* Nominal Case: Dispatch Analog IO NOOP */
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_ANALOG_IO_NOOP, 1, 0, CFE_PSP_IODriver_U32ARG(1));
-    UtAssert_True(StatusCode == CFE_PSP_SUCCESS, "Nominal Case: Dispatch Analog IO NOOP");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_ANALOG_IO_NOOP, 1, 0, PSP_IODriver_U32ARG(1));
+    UtAssert_True(StatusCode == PSP_SUCCESS, "Nominal Case: Dispatch Analog IO NOOP");
 
     /* Nominal Case: Dispatch Analog Read Channels */
     Sample[0]  = -1;
     Sample[1]  = -1;
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_ANALOG_IO_READ_CHANNELS, 1, 0, CFE_PSP_IODriver_VPARG(&RdWr));
-    UtAssert_True(StatusCode == CFE_PSP_SUCCESS && Sample[0] == 0 && Sample[1] == -1, "Nominal Case: Dispatch cpuload");
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_ANALOG_IO_READ_CHANNELS, 1, 0, PSP_IODriver_VPARG(&RdWr));
+    UtAssert_True(StatusCode == PSP_SUCCESS && Sample[0] == 0 && Sample[1] == -1, "Nominal Case: Dispatch cpuload");
 }
 
 void Test_Dispatch_Cpuload_Error(void)
 {
-    CFE_PSP_IODriver_API_t       *EntryAPI = TgtAPI->ExtendedApi;
-    CFE_PSP_IODriver_AdcCode_t    Sample[2];
-    CFE_PSP_IODriver_AnalogRdWr_t RdWr = { .NumChannels = 1, .Samples = Sample };
+    PSP_IODriver_API_t       *EntryAPI = TgtAPI->ExtendedApi;
+    PSP_IODriver_AdcCode_t    Sample[2];
+    PSP_IODriver_AnalogRdWr_t RdWr = { .NumChannels = 1, .Samples = Sample };
     int                           StatusCode;
 
     /* Error Case: Dispatch Analog Read Channels, Subchannel >= Max Cpu */
     /* Default max cpu == 1 */
     Sample[0]  = -1;
     Sample[1]  = -1;
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_ANALOG_IO_READ_CHANNELS, 1, 2, CFE_PSP_IODriver_VPARG(&RdWr));
-    UtAssert_True(Sample[0] == -1 && Sample[1] == -1 && StatusCode == CFE_PSP_ERROR,
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_ANALOG_IO_READ_CHANNELS, 1, 2, PSP_IODriver_VPARG(&RdWr));
+    UtAssert_True(Sample[0] == -1 && Sample[1] == -1 && StatusCode == PSP_ERROR,
                   "Error Case: Dispatch cpuload, subchannel >= max cpu");
 
     /* Error Case: Dispatch Analog Read Channels, NumChannels > max cpu */
     RdWr.NumChannels = 2;
-    StatusCode = EntryAPI->DeviceCommand(CFE_PSP_IODriver_ANALOG_IO_READ_CHANNELS, 1, 0, CFE_PSP_IODriver_VPARG(&RdWr));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR && Sample[0] == -1 && Sample[1] == -1,
+    StatusCode = EntryAPI->DeviceCommand(PSP_IODriver_ANALOG_IO_READ_CHANNELS, 1, 0, PSP_IODriver_VPARG(&RdWr));
+    UtAssert_True(StatusCode == PSP_ERROR && Sample[0] == -1 && Sample[1] == -1,
                   "Error Case: Dispatch cpuload, NumChannels > max cpu");
 
     /* Error Case: Command Code Not Found */
-    StatusCode = EntryAPI->DeviceCommand(10, 1, 0, CFE_PSP_IODriver_U32ARG(1));
-    UtAssert_True(StatusCode == CFE_PSP_ERROR_NOT_IMPLEMENTED, "Error Case: Command Code Not Found");
+    StatusCode = EntryAPI->DeviceCommand(10, 1, 0, PSP_IODriver_U32ARG(1));
+    UtAssert_True(StatusCode == PSP_ERROR_NOT_IMPLEMENTED, "Error Case: Command Code Not Found");
 }
 
 void Test_Cpu_Visitor_Nominal(void)

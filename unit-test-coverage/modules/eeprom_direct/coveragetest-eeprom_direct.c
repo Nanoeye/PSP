@@ -39,9 +39,9 @@
 #include "utstubs.h"
 #include "uttest.h"
 
-#include "cfe_psp.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_module.h"
+#include "psp.h"
+#include "psp_config.h"
+#include "psp_module.h"
 
 #define UT_RAMBLOCK_SIZE 32
 
@@ -72,9 +72,9 @@ void Test_eeprom_direct_Init(void)
 }
 
 /* ********************************
- * CFE_PSP_EepromWrite32
+ * PSP_EepromWrite32
  * ********************************/
-void Test_CFE_PSP_EepromWrite32_Nominal(void)
+void Test_PSP_EepromWrite32_Nominal(void)
 {
     /* Arrange */
     cpuaddr UtAddress;
@@ -82,10 +82,10 @@ void Test_CFE_PSP_EepromWrite32_Nominal(void)
     UtAddress = (cpuaddr)&UT_RAM_BLOCK.u32[0];
 
     /* Act */
-    UtAssert_INT32_EQ(CFE_PSP_EepromWrite32(UtAddress, 0x11222211), CFE_PSP_SUCCESS);
+    UtAssert_INT32_EQ(PSP_EepromWrite32(UtAddress, 0x11222211), PSP_SUCCESS);
 }
 
-void Test_CFE_PSP_EepromWrite32_AddressMisaligned(void)
+void Test_PSP_EepromWrite32_AddressMisaligned(void)
 {
     /* Arrange */
     cpuaddr UtAddress;
@@ -94,13 +94,13 @@ void Test_CFE_PSP_EepromWrite32_AddressMisaligned(void)
     UtAddress += 1;
 
     /* Act */
-    UtAssert_INT32_EQ(CFE_PSP_EepromWrite32(UtAddress, 0xAABBCCDD), CFE_PSP_ERROR_ADDRESS_MISALIGNED);
+    UtAssert_INT32_EQ(PSP_EepromWrite32(UtAddress, 0xAABBCCDD), PSP_ERROR_ADDRESS_MISALIGNED);
 }
 
 /* ********************************
- * CFE_PSP_EepromWrite16
+ * PSP_EepromWrite16
  * ********************************/
-void Test_CFE_PSP_EepromWrite16_AddressMisaligned(void)
+void Test_PSP_EepromWrite16_AddressMisaligned(void)
 {
     /* Arrange */
     cpuaddr UtAddress;
@@ -109,10 +109,10 @@ void Test_CFE_PSP_EepromWrite16_AddressMisaligned(void)
     UtAddress += 1;
 
     /* Act */
-    UtAssert_INT32_EQ(CFE_PSP_EepromWrite16(UtAddress, 0x1122), CFE_PSP_ERROR_ADDRESS_MISALIGNED);
+    UtAssert_INT32_EQ(PSP_EepromWrite16(UtAddress, 0x1122), PSP_ERROR_ADDRESS_MISALIGNED);
 }
 
-void Test_CFE_PSP_EepromWrite16_WriteLowBitOrder(void)
+void Test_PSP_EepromWrite16_WriteLowBitOrder(void)
 {
     /* Arrange */
     cpuaddr UtAddress;
@@ -120,13 +120,13 @@ void Test_CFE_PSP_EepromWrite16_WriteLowBitOrder(void)
     UtAddress = (cpuaddr)&UT_RAM_BLOCK.u16[6];
 
     /* Act */
-    UtAssert_INT32_EQ(CFE_PSP_EepromWrite16(UtAddress, 0x3344), CFE_PSP_SUCCESS);
+    UtAssert_INT32_EQ(PSP_EepromWrite16(UtAddress, 0x3344), PSP_SUCCESS);
 
     /* Assert */
-    UtAssert_STUB_COUNT(CFE_PSP_MemRead32, 1);
+    UtAssert_STUB_COUNT(PSP_MemRead32, 1);
 }
 
-void Test_CFE_PSP_EepromWrite16_WriteHighBitOrder(void)
+void Test_PSP_EepromWrite16_WriteHighBitOrder(void)
 {
     /* Arrange */
     cpuaddr UtAddress;
@@ -135,16 +135,16 @@ void Test_CFE_PSP_EepromWrite16_WriteHighBitOrder(void)
     UtAddress += 2;
 
     /* Act */
-    UtAssert_INT32_EQ(CFE_PSP_EepromWrite16(UtAddress, 0x5566), CFE_PSP_SUCCESS);
+    UtAssert_INT32_EQ(PSP_EepromWrite16(UtAddress, 0x5566), PSP_SUCCESS);
 
     /* Assert */
-    UtAssert_STUB_COUNT(CFE_PSP_MemRead32, 1);
+    UtAssert_STUB_COUNT(PSP_MemRead32, 1);
 }
 
 /* ********************************
- * CFE_PSP_EepromWrite8
+ * PSP_EepromWrite8
  * ********************************/
-void Test_CFE_PSP_EepromWrite8_WriteLowBitOrder(void)
+void Test_PSP_EepromWrite8_WriteLowBitOrder(void)
 {
     /* Arrange */
     cpuaddr UtAddress;
@@ -152,13 +152,13 @@ void Test_CFE_PSP_EepromWrite8_WriteLowBitOrder(void)
     UtAddress = (cpuaddr)&UT_RAM_BLOCK.u8[20];
 
     /* Act */
-    UtAssert_INT32_EQ(CFE_PSP_EepromWrite8(UtAddress, 0x11), CFE_PSP_SUCCESS);
+    UtAssert_INT32_EQ(PSP_EepromWrite8(UtAddress, 0x11), PSP_SUCCESS);
 
     /* Assert */
-    UtAssert_STUB_COUNT(CFE_PSP_MemRead16, 1);
+    UtAssert_STUB_COUNT(PSP_MemRead16, 1);
 }
 
-void Test_CFE_PSP_EepromWrite8_WriteHighBitOrder(void)
+void Test_PSP_EepromWrite8_WriteHighBitOrder(void)
 {
     /* Arrange */
     cpuaddr UtAddress;
@@ -167,42 +167,42 @@ void Test_CFE_PSP_EepromWrite8_WriteHighBitOrder(void)
     UtAddress += 3;
 
     /* Act */
-    UtAssert_INT32_EQ(CFE_PSP_EepromWrite8(UtAddress, 0x22), CFE_PSP_SUCCESS);
+    UtAssert_INT32_EQ(PSP_EepromWrite8(UtAddress, 0x22), PSP_SUCCESS);
 
     /* Assert */
-    UtAssert_STUB_COUNT(CFE_PSP_MemRead16, 1);
+    UtAssert_STUB_COUNT(PSP_MemRead16, 1);
 }
 
-void Test_CFE_PSP_EepromWriteEnable(void)
+void Test_PSP_EepromWriteEnable(void)
 {
     /*
-    int32 CFE_PSP_EepromWriteEnable(uint32 Bank)
+    int32 PSP_EepromWriteEnable(uint32 Bank)
     */
-    UtAssert_INT32_EQ(CFE_PSP_EepromWriteEnable(1), CFE_PSP_SUCCESS);
+    UtAssert_INT32_EQ(PSP_EepromWriteEnable(1), PSP_SUCCESS);
 }
 
-void Test_CFE_PSP_EepromWriteDisable(void)
+void Test_PSP_EepromWriteDisable(void)
 {
     /*
-    int32 CFE_PSP_EepromWriteDisable(uint32 Bank)
+    int32 PSP_EepromWriteDisable(uint32 Bank)
     */
-    UtAssert_INT32_EQ(CFE_PSP_EepromWriteDisable(1), CFE_PSP_SUCCESS);
+    UtAssert_INT32_EQ(PSP_EepromWriteDisable(1), PSP_SUCCESS);
 }
 
-void Test_CFE_PSP_EepromPowerUp(void)
+void Test_PSP_EepromPowerUp(void)
 {
     /*
-    int32 CFE_PSP_EepromPowerUp(uint32 Bank)
+    int32 PSP_EepromPowerUp(uint32 Bank)
     */
-    UtAssert_INT32_EQ(CFE_PSP_EepromPowerUp(1), CFE_PSP_SUCCESS);
+    UtAssert_INT32_EQ(PSP_EepromPowerUp(1), PSP_SUCCESS);
 }
 
-void Test_CFE_PSP_EepromPowerDown(void)
+void Test_PSP_EepromPowerDown(void)
 {
     /*
-    int32 CFE_PSP_EepromPowerDown(uint32 Bank)
+    int32 PSP_EepromPowerDown(uint32 Bank)
     */
-    UtAssert_INT32_EQ(CFE_PSP_EepromPowerDown(1), CFE_PSP_SUCCESS);
+    UtAssert_INT32_EQ(PSP_EepromPowerDown(1), PSP_SUCCESS);
 }
 
 /*
@@ -222,15 +222,15 @@ void ResetTest(void)
 void UtTest_Setup(void)
 {
     ADD_TEST(Test_eeprom_direct_Init);
-    ADD_TEST(Test_CFE_PSP_EepromWrite32_Nominal);
-    ADD_TEST(Test_CFE_PSP_EepromWrite32_AddressMisaligned);
-    ADD_TEST(Test_CFE_PSP_EepromWrite16_AddressMisaligned);
-    ADD_TEST(Test_CFE_PSP_EepromWrite16_WriteLowBitOrder);
-    ADD_TEST(Test_CFE_PSP_EepromWrite16_WriteHighBitOrder);
-    ADD_TEST(Test_CFE_PSP_EepromWrite8_WriteLowBitOrder);
-    ADD_TEST(Test_CFE_PSP_EepromWrite8_WriteHighBitOrder);
-    ADD_TEST(Test_CFE_PSP_EepromWriteEnable);
-    ADD_TEST(Test_CFE_PSP_EepromWriteDisable);
-    ADD_TEST(Test_CFE_PSP_EepromPowerUp);
-    ADD_TEST(Test_CFE_PSP_EepromPowerDown);
+    ADD_TEST(Test_PSP_EepromWrite32_Nominal);
+    ADD_TEST(Test_PSP_EepromWrite32_AddressMisaligned);
+    ADD_TEST(Test_PSP_EepromWrite16_AddressMisaligned);
+    ADD_TEST(Test_PSP_EepromWrite16_WriteLowBitOrder);
+    ADD_TEST(Test_PSP_EepromWrite16_WriteHighBitOrder);
+    ADD_TEST(Test_PSP_EepromWrite8_WriteLowBitOrder);
+    ADD_TEST(Test_PSP_EepromWrite8_WriteHighBitOrder);
+    ADD_TEST(Test_PSP_EepromWriteEnable);
+    ADD_TEST(Test_PSP_EepromWriteDisable);
+    ADD_TEST(Test_PSP_EepromPowerUp);
+    ADD_TEST(Test_PSP_EepromPowerDown);
 }

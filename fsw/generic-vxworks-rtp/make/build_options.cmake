@@ -26,5 +26,5 @@ add_definitions("-D_VXWORKS_OS_")
 # for a "generic-vxworks" PSP, so I'm trying to keep architecture specific defs out of this 
 add_definitions("-D__vx_sdk__")
 
-set(CFE_PSP_EXPECTED_OSAL_BSPTYPE "generic-vxworks-rtp")
+set(PSP_EXPECTED_OSAL_BSPTYPE "generic-vxworks-rtp")
 

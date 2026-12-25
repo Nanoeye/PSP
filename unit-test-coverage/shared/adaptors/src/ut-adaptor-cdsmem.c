@@ -36,31 +36,31 @@
  */
 
 #include "ut-adaptor-cdsmem.h"
-#include "cfe_psp_config.h"
-#include "cfe_psp_memory.h"
+#include "psp_config.h"
+#include "psp_memory.h"
 
 void UT_CdsMemAdaptor_Init(void *mem_ptr, size_t mem_size)
 {
-    CFE_PSP_ReservedMemoryMap.CDSMemory.BlockPtr  = mem_ptr;
-    CFE_PSP_ReservedMemoryMap.CDSMemory.BlockSize = mem_size;
+    PSP_ReservedMemoryMap.CDSMemory.BlockPtr  = mem_ptr;
+    PSP_ReservedMemoryMap.CDSMemory.BlockSize = mem_size;
 }
 
 void UT_CdsMemAdaptor_CopyOut(void *dst, size_t num_bytes)
 {
-    memcpy(dst, CFE_PSP_ReservedMemoryMap.CDSMemory.BlockPtr, num_bytes);
+    memcpy(dst, PSP_ReservedMemoryMap.CDSMemory.BlockPtr, num_bytes);
 }
 
 void UT_CdsMemAdaptor_SetOffset(size_t offset, uint8 val)
 {
-    ((uint8 *)CFE_PSP_ReservedMemoryMap.CDSMemory.BlockPtr)[offset] = val;
+    ((uint8 *)PSP_ReservedMemoryMap.CDSMemory.BlockPtr)[offset] = val;
 }
 
 void *UT_CdsMemAdaptor_GetAddress(void)
 {
-    return CFE_PSP_ReservedMemoryMap.CDSMemory.BlockPtr;
+    return PSP_ReservedMemoryMap.CDSMemory.BlockPtr;
 }
 
 size_t UT_CdsMemAdaptor_GetSize(void)
 {
-    return CFE_PSP_ReservedMemoryMap.CDSMemory.BlockSize;
+    return PSP_ReservedMemoryMap.CDSMemory.BlockSize;
 }
