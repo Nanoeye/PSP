@@ -1,20 +1,18 @@
 /************************************************************************
- * Stub implementations for functions and symbols defined in cfe_psp_hrt_api.h
+ * Stub implementations for functions defined in cfe_psp_hrt_api.h
  ************************************************************************/
 
 #include "cfe_psp_hrt_api.h"
 #include "utgenstub.h"
-
-const uint16 CFE_PSP_HRT_LatencyBucketCount                         = CFE_PSP_HRT_LATENCY_BUCKETS;
-const uint16 CFE_PSP_HRT_LatencyBuckets[CFE_PSP_HRT_LATENCY_BUCKETS] = {1, 2, 5, 10, 20, 50, 100, 1000};
-uint32       CFE_PSP_HRT_LatencyCounters[CFE_PSP_HRT_LATENCY_BUCKETS + 1];
 
 void UT_DefaultHandler_CFE_PSP_HRT_Init(void *, UT_EntryKey_t, const UT_StubContext_t *);
 void UT_DefaultHandler_CFE_PSP_HRT_Deinit(void *, UT_EntryKey_t, const UT_StubContext_t *);
 void UT_DefaultHandler_CFE_PSP_HRT_Called(void *, UT_EntryKey_t, const UT_StubContext_t *);
 void UT_DefaultHandler_CFE_PSP_HRT_WorkQueueInit(void *, UT_EntryKey_t, const UT_StubContext_t *);
 void UT_DefaultHandler_CFE_PSP_HRT_WorkQueue(void *, UT_EntryKey_t, const UT_StubContext_t *);
-void UT_DefaultHandler_CFE_PSP_HRT_GetLatency(void *, UT_EntryKey_t, const UT_StubContext_t *);
+void UT_DefaultHandler_CFE_PSP_HRT_GetLatencySnapshot(void *, UT_EntryKey_t, const UT_StubContext_t *);
+void UT_DefaultHandler_CFE_PSP_HRT_ResetLatency(void *, UT_EntryKey_t, const UT_StubContext_t *);
+void UT_DefaultHandler_CFE_PSP_HRT_ResetAllLatency(void *, UT_EntryKey_t, const UT_StubContext_t *);
 
 int32 CFE_PSP_HRT_Init(void)
 {
@@ -128,22 +126,27 @@ void CFE_PSP_HRT_WorkCancel(CFE_PSP_HRT_Work_t *work)
     UT_GenStub_Execute(CFE_PSP_HRT_WorkCancel, Basic, NULL);
 }
 
-CFE_PSP_HRT_LatencyInfo_t CFE_PSP_HRT_GetLatency(uint16 bucket_idx, uint16 counter_idx)
+int32 CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LatencySource_t source,
+                                     CFE_PSP_LatencySnapshot_t  *snapshot)
 {
-    UT_GenStub_SetupReturnBuffer(CFE_PSP_HRT_GetLatency, CFE_PSP_HRT_LatencyInfo_t);
-    UT_GenStub_AddParam(CFE_PSP_HRT_GetLatency, uint16, bucket_idx);
-    UT_GenStub_AddParam(CFE_PSP_HRT_GetLatency, uint16, counter_idx);
-    UT_GenStub_Execute(CFE_PSP_HRT_GetLatency, Basic, UT_DefaultHandler_CFE_PSP_HRT_GetLatency);
-    return UT_GenStub_GetReturnValue(CFE_PSP_HRT_GetLatency, CFE_PSP_HRT_LatencyInfo_t);
+    UT_GenStub_SetupReturnBuffer(CFE_PSP_HRT_GetLatencySnapshot, int32);
+    UT_GenStub_AddParam(CFE_PSP_HRT_GetLatencySnapshot, CFE_PSP_HRT_LatencySource_t, source);
+    UT_GenStub_AddParam(CFE_PSP_HRT_GetLatencySnapshot, CFE_PSP_LatencySnapshot_t *, snapshot);
+    UT_GenStub_Execute(CFE_PSP_HRT_GetLatencySnapshot, Basic, UT_DefaultHandler_CFE_PSP_HRT_GetLatencySnapshot);
+    return UT_GenStub_GetReturnValue(CFE_PSP_HRT_GetLatencySnapshot, int32);
 }
 
-void CFE_PSP_HRT_ResetLatencyCounters(void)
+int32 CFE_PSP_HRT_ResetLatency(CFE_PSP_HRT_LatencySource_t source)
 {
-    UT_GenStub_Execute(CFE_PSP_HRT_ResetLatencyCounters, Basic, NULL);
+    UT_GenStub_SetupReturnBuffer(CFE_PSP_HRT_ResetLatency, int32);
+    UT_GenStub_AddParam(CFE_PSP_HRT_ResetLatency, CFE_PSP_HRT_LatencySource_t, source);
+    UT_GenStub_Execute(CFE_PSP_HRT_ResetLatency, Basic, UT_DefaultHandler_CFE_PSP_HRT_ResetLatency);
+    return UT_GenStub_GetReturnValue(CFE_PSP_HRT_ResetLatency, int32);
 }
 
-void CFE_PSP_HRT_GetLatencyCounters(uint32 counts[CFE_PSP_HRT_LATENCY_BUCKETS + 1])
+int32 CFE_PSP_HRT_ResetAllLatency(void)
 {
-    UT_GenStub_AddParam(CFE_PSP_HRT_GetLatencyCounters, uint32 *, counts);
-    UT_GenStub_Execute(CFE_PSP_HRT_GetLatencyCounters, Basic, NULL);
+    UT_GenStub_SetupReturnBuffer(CFE_PSP_HRT_ResetAllLatency, int32);
+    UT_GenStub_Execute(CFE_PSP_HRT_ResetAllLatency, Basic, UT_DefaultHandler_CFE_PSP_HRT_ResetAllLatency);
+    return UT_GenStub_GetReturnValue(CFE_PSP_HRT_ResetAllLatency, int32);
 }

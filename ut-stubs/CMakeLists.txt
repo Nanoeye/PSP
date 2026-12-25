@@ -18,6 +18,8 @@ add_library(ut_psp_api_stubs
     src/cfe_psp_hrt_api_stubs.c
     src/cfe_psp_id_api_handlers.c
     src/cfe_psp_id_api_stubs.c
+    src/cfe_psp_latency_api_handlers.c
+    src/cfe_psp_latency_api_stubs.c
     src/cfe_psp_memaccess_api_handlers.c
     src/cfe_psp_memaccess_api_stubs.c
     src/cfe_psp_memory_stubs.c
@@ -25,6 +27,8 @@ add_library(ut_psp_api_stubs
     src/cfe_psp_memrange_api_stubs.c
     src/cfe_psp_module_stubs.c
     src/cfe_psp_port_api_stubs.c
+    src/cfe_psp_queue_api_handlers.c
+    src/cfe_psp_queue_api_stubs.c
     src/cfe_psp_ssr_api_stubs.c
     src/cfe_psp_stubs.c
     src/cfe_psp_timertick_api_handlers.c

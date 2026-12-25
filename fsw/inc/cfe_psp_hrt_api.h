@@ -3,6 +3,7 @@
  * for cFE Platform Support Package (PSP)
  *
  * Use cfe_psp_timertick_api.h for platform timestamps and elapsed time.
+ * Use cfe_psp_latency_api.h for generic latency histogram structures.
  ************************************************************************/
 
 #ifndef CFE_PSP_HRT_API_H
@@ -10,13 +11,11 @@
 
 #include "common_types.h"
 #include "cfe_psp_error.h"
+#include "cfe_psp_latency_api.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-/** @brief Number of bounded latency histogram buckets (plus 1 catch-all bucket) */
-#define CFE_PSP_HRT_LATENCY_BUCKETS 8
 
 /** @brief Monotonic timestamp in microseconds */
 typedef uint64 CFE_PSP_HRT_Time_t;
@@ -57,17 +56,12 @@ typedef struct CFE_PSP_HRT_Work
     uint32                   delay;
 } CFE_PSP_HRT_Work_t;
 
-/** @brief Single latency histogram bucket/counter snapshot (equivalent to PX4 latency_info_t) */
-typedef struct
+/** @brief HRT latency histogram source selector */
+typedef enum
 {
-    uint16 bucket;
-    uint32 counter;
-} CFE_PSP_HRT_LatencyInfo_t;
-
-/** @brief Exported latency histogram tables */
-extern const uint16 CFE_PSP_HRT_LatencyBucketCount;
-extern const uint16 CFE_PSP_HRT_LatencyBuckets[CFE_PSP_HRT_LATENCY_BUCKETS];
-extern uint32       CFE_PSP_HRT_LatencyCounters[CFE_PSP_HRT_LATENCY_BUCKETS + 1];
+    CFE_PSP_HRT_LATENCY_TICK    = 0, /**< Timer wakeup jitter (actual_us - scheduled baseline) */
+    CFE_PSP_HRT_LATENCY_CALLOUT = 1  /**< Per-callout dispatch latency (now - entry->deadline at dequeue) */
+} CFE_PSP_HRT_LatencySource_t;
 
 /* ==========================================================================
  * Core HRT Lifecycle & Timekeeping
@@ -168,46 +162,37 @@ int32 CFE_PSP_HRT_WorkQueue(CFE_PSP_HRT_Work_t  *work,
 void CFE_PSP_HRT_WorkCancel(CFE_PSP_HRT_Work_t *work);
 
 /* ==========================================================================
- * Latency Histogram Diagnostics
+ * Dual Latency Histogram Diagnostics (Per-Tick & Per-Callout)
  * ========================================================================== */
 
-static inline uint16 CFE_PSP_HRT_GetLatencyBucketCount(void)
-{
-    return CFE_PSP_HRT_LATENCY_BUCKETS;
-}
+/**
+ * @brief Capture a consistent point-in-time snapshot of the selected HRT latency histogram.
+ */
+int32 CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LatencySource_t source,
+                                     CFE_PSP_LatencySnapshot_t  *snapshot);
 
 /**
- * @brief Read a single latency bucket threshold and counter atomically.
+ * @brief Reset the selected HRT latency histogram counters, total_samples, and max_latency_us.
  */
-CFE_PSP_HRT_LatencyInfo_t CFE_PSP_HRT_GetLatency(uint16 bucket_idx, uint16 counter_idx);
+int32 CFE_PSP_HRT_ResetLatency(CFE_PSP_HRT_LatencySource_t source);
 
 /**
- * @brief Atomically reset all latency histogram counters to zero.
+ * @brief Reset both Per-Tick and Per-Callout HRT latency histograms atomically under HRT lock.
  */
-void CFE_PSP_HRT_ResetLatencyCounters(void);
-
-/**
- * @brief Copy all latency histogram counters into @p counts.
- */
-void CFE_PSP_HRT_GetLatencyCounters(uint32 counts[CFE_PSP_HRT_LATENCY_BUCKETS + 1]);
+int32 CFE_PSP_HRT_ResetAllLatency(void);
 
 /* ==========================================================================
  * Optional PX4 Compatibility Aliases (enable via CFE_PSP_HRT_ENABLE_PX4_ALIASES)
  * ========================================================================== */
 #ifdef CFE_PSP_HRT_ENABLE_PX4_ALIASES
 
-typedef CFE_PSP_HRT_Time_t        hrt_abstime;
-typedef CFE_PSP_HRT_Callout_t     hrt_callout;
-typedef CFE_PSP_HRT_Call_t       *hrt_call_t;
-typedef CFE_PSP_HRT_Worker_t      worker_t;
-typedef CFE_PSP_HRT_LatencyInfo_t latency_info_t;
+typedef CFE_PSP_HRT_Time_t    hrt_abstime;
+typedef CFE_PSP_HRT_Callout_t hrt_callout;
+typedef CFE_PSP_HRT_Call_t   *hrt_call_t;
+typedef CFE_PSP_HRT_Worker_t  worker_t;
 
-#define hrt_call             CFE_PSP_HRT_Call
-#define work_s               CFE_PSP_HRT_Work
-#define LATENCY_BUCKET_COUNT CFE_PSP_HRT_LATENCY_BUCKETS
-#define latency_bucket_count CFE_PSP_HRT_LatencyBucketCount
-#define latency_buckets      CFE_PSP_HRT_LatencyBuckets
-#define latency_counters     CFE_PSP_HRT_LatencyCounters
+#define hrt_call CFE_PSP_HRT_Call
+#define work_s   CFE_PSP_HRT_Work
 
 static inline void hrt_init(void)
 {
@@ -256,21 +241,6 @@ static inline bool hrt_called(struct CFE_PSP_HRT_Call *entry)
 static inline void hrt_cancel(struct CFE_PSP_HRT_Call *entry)
 {
     CFE_PSP_HRT_Cancel(entry);
-}
-
-static inline uint16 get_latency_bucket_count(void)
-{
-    return CFE_PSP_HRT_GetLatencyBucketCount();
-}
-
-static inline latency_info_t get_latency(uint16 bucket_idx, uint16 counter_idx)
-{
-    return CFE_PSP_HRT_GetLatency(bucket_idx, counter_idx);
-}
-
-static inline void reset_latency_counters(void)
-{
-    CFE_PSP_HRT_ResetLatencyCounters();
 }
 
 static inline void hrt_work_queue_init(void)

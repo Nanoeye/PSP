@@ -649,8 +649,9 @@ static void hrt_soft_work_cancel(CFE_PSP_HRT_Work_t *work)
 
 static void hrt_soft_tim_isr(void *p)
 {
+    CFE_PSP_HRT_Time_t actual_us = CFE_PSP_GetAbsoluteTime();
     (void)p;
-    CFE_PSP_HRT_TimerCallback();
+    CFE_PSP_HRT_TimerCallbackAt(actual_us);
 }
 
 static void hrt_soft_schedule_next(CFE_PSP_HRT_Time_t deadline_us)

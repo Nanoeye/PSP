@@ -16,9 +16,11 @@ set(PSP_SHARED_SRCLIST
     src/cfe_psp_error.c
     src/cfe_psp_exceptionstorage.c
     src/cfe_psp_hrt_core.c
+    src/cfe_psp_latency.c
     src/cfe_psp_memrange.c
     src/cfe_psp_memutils.c
     src/cfe_psp_module.c
+    src/cfe_psp_queue.c
     src/cfe_psp_version.c
 )
 

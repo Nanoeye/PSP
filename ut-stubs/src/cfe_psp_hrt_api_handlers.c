@@ -59,14 +59,38 @@ void UT_DefaultHandler_CFE_PSP_HRT_WorkQueue(void                   *UserObj,
     }
 }
 
-void UT_DefaultHandler_CFE_PSP_HRT_GetLatency(void                   *UserObj,
-                                              UT_EntryKey_t           FuncKey,
-                                              const UT_StubContext_t *Context)
+void UT_DefaultHandler_CFE_PSP_HRT_GetLatencySnapshot(void                   *UserObj,
+                                                      UT_EntryKey_t           FuncKey,
+                                                      const UT_StubContext_t *Context)
 {
     (void)UserObj;
     if (!UT_Stub_GetInt32StatusCode(Context, NULL))
     {
-        CFE_PSP_HRT_LatencyInfo_t retval = {0, 0};
+        int32 retval = CFE_PSP_SUCCESS;
+        UT_Stub_SetReturnValue(FuncKey, retval);
+    }
+}
+
+void UT_DefaultHandler_CFE_PSP_HRT_ResetLatency(void                   *UserObj,
+                                                UT_EntryKey_t           FuncKey,
+                                                const UT_StubContext_t *Context)
+{
+    (void)UserObj;
+    if (!UT_Stub_GetInt32StatusCode(Context, NULL))
+    {
+        int32 retval = CFE_PSP_SUCCESS;
+        UT_Stub_SetReturnValue(FuncKey, retval);
+    }
+}
+
+void UT_DefaultHandler_CFE_PSP_HRT_ResetAllLatency(void                   *UserObj,
+                                                   UT_EntryKey_t           FuncKey,
+                                                   const UT_StubContext_t *Context)
+{
+    (void)UserObj;
+    if (!UT_Stub_GetInt32StatusCode(Context, NULL))
+    {
+        int32 retval = CFE_PSP_SUCCESS;
         UT_Stub_SetReturnValue(FuncKey, retval);
     }
 }

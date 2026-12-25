@@ -1,9 +1,14 @@
 /************************************************************************
- * Shared High-Resolution Timer (HRT) Callout Queue, Dispatcher & Latency
+ * Shared High-Resolution Timer (HRT) Callout Queue, Dispatcher & Dual Latency
  *
- * 100% functional parity with PX4 drv_hrt.cpp / hrt.c / hrt.cpp:
+ * Functional behavior:
  * - Deadline-ordered FIFO callout list with IntervalMinUs / IntervalMaxUs clamping
- * - Per-tick latency_actual vs latency_baseline histogram with atomic counters
+ * - Dual private CFE_PSP_LatencyHist_t instances:
+ *   1. CFE_PSP_HRT_LATENCY_TICK: per-wakeup timer jitter (actual_us - scheduled baseline),
+ *      filtering out unscheduled (baseline == 0) and empty-queue IntervalMaxUs keepalive ticks,
+ *      full 64-bit arithmetic with early-wakeup clamping to 0
+ *   2. CFE_PSP_HRT_LATENCY_CALLOUT: Zephyr-aligned per-callout dispatch latency
+ *      (now - entry->deadline at dequeue, including NULL-callout timeout entries)
  * - IsIsrContext-aware locking (recursive lock held across callouts on software
  *   backends; IRQ lock released around callouts on hardware/RTOS ISR backends)
  * - Idempotent WorkQueueInit + Init coordination and multi-node WorkQueue forwarding
@@ -14,69 +19,24 @@
 
 #include <string.h>
 
-const uint16 CFE_PSP_HRT_LatencyBucketCount                         = CFE_PSP_HRT_LATENCY_BUCKETS;
-const uint16 CFE_PSP_HRT_LatencyBuckets[CFE_PSP_HRT_LATENCY_BUCKETS] = {1, 2, 5, 10, 20, 50, 100, 1000};
-uint32       CFE_PSP_HRT_LatencyCounters[CFE_PSP_HRT_LATENCY_BUCKETS + 1];
+static const CFE_PSP_HRT_Backend_t *g_hrt_backend        = NULL;
+static CFE_PSP_HRT_Call_t          *g_callout_head       = NULL;
+static CFE_PSP_HRT_Time_t           g_latency_baseline   = 0;
+static CFE_PSP_LatencyHist_t        g_hrt_tick_latency;
+static CFE_PSP_LatencyHist_t        g_hrt_callout_latency;
+static bool                         g_hrt_initialized    = false;
 
-static const CFE_PSP_HRT_Backend_t *g_hrt_backend      = NULL;
-static CFE_PSP_HRT_Call_t          *g_callout_head     = NULL;
-static CFE_PSP_HRT_Time_t           g_latency_baseline = 0;
-static CFE_PSP_HRT_Time_t           g_latency_actual   = 0;
-static bool                         g_hrt_initialized  = false;
-
-static inline void hrt_atomic_inc_u32(uint32 *ptr)
+static CFE_PSP_LatencyHist_t *hrt_select_latency_hist(CFE_PSP_HRT_LatencySource_t source)
 {
-#if defined(__GNUC__) || defined(__clang__)
-    (void)__atomic_fetch_add(ptr, 1U, __ATOMIC_RELAXED);
-#else
-    (*ptr)++;
-#endif
-}
-
-static inline uint32 hrt_atomic_load_u32(const uint32 *ptr)
-{
-#if defined(__GNUC__) || defined(__clang__)
-    return __atomic_load_n(ptr, __ATOMIC_RELAXED);
-#else
-    return *ptr;
-#endif
-}
-
-static inline void hrt_atomic_store_u32(uint32 *ptr, uint32 val)
-{
-#if defined(__GNUC__) || defined(__clang__)
-    __atomic_store_n(ptr, val, __ATOMIC_RELAXED);
-#else
-    *ptr = val;
-#endif
-}
-
-/* Matches PX4 hrt_latency_update(): called once per timer ISR/tick wakeup. */
-static void hrt_latency_update_locked(void)
-{
-    uint16 latency;
-    uint32 index;
-
-    if (g_latency_baseline == 0 || g_latency_actual <= g_latency_baseline)
+    switch (source)
     {
-        latency = 0;
+        case CFE_PSP_HRT_LATENCY_TICK:
+            return &g_hrt_tick_latency;
+        case CFE_PSP_HRT_LATENCY_CALLOUT:
+            return &g_hrt_callout_latency;
+        default:
+            return NULL;
     }
-    else
-    {
-        CFE_PSP_HRT_Time_t delta = g_latency_actual - g_latency_baseline;
-        latency                  = (delta > 0xFFFFULL) ? 0xFFFFU : (uint16)delta;
-    }
-
-    for (index = 0; index < CFE_PSP_HRT_LATENCY_BUCKETS; ++index)
-    {
-        if (latency <= CFE_PSP_HRT_LatencyBuckets[index])
-        {
-            hrt_atomic_inc_u32(&CFE_PSP_HRT_LatencyCounters[index]);
-            return;
-        }
-    }
-
-    hrt_atomic_inc_u32(&CFE_PSP_HRT_LatencyCounters[CFE_PSP_HRT_LATENCY_BUCKETS]);
 }
 
 /* Must be called with backend Lock held. Does NOT dereference entry->next unless found in list. */
@@ -107,7 +67,7 @@ static bool hrt_queue_remove_locked(CFE_PSP_HRT_Call_t *entry)
     return false;
 }
 
-/* Matches PX4 hrt_call_reschedule(): clamps to [now + IntervalMinUs, now + IntervalMaxUs]. */
+/* Clamps to [now + IntervalMinUs, now + IntervalMaxUs]. Clears g_latency_baseline when queue is empty. */
 static void hrt_reschedule_locked(void)
 {
     CFE_PSP_HRT_Time_t now;
@@ -126,26 +86,29 @@ static void hrt_reschedule_locked(void)
 
     if (g_callout_head == NULL)
     {
+        /* Do not count empty-queue disarm or IntervalMaxUs rollover keepalive wakeups in Tick histogram. */
+        g_latency_baseline = 0;
+
         if (max_us == 0U)
         {
-            g_latency_baseline = 0;
             g_hrt_backend->ScheduleNext(0);
             return;
         }
-        deadline = now + (CFE_PSP_HRT_Time_t)max_us;
-    }
-    else
-    {
-        deadline = g_callout_head->deadline;
 
-        if (deadline <= (now + (CFE_PSP_HRT_Time_t)min_us))
-        {
-            deadline = now + (CFE_PSP_HRT_Time_t)min_us;
-        }
-        else if ((max_us > 0U) && (deadline > (now + (CFE_PSP_HRT_Time_t)max_us)))
-        {
-            deadline = now + (CFE_PSP_HRT_Time_t)max_us;
-        }
+        deadline = now + (CFE_PSP_HRT_Time_t)max_us;
+        g_hrt_backend->ScheduleNext(deadline);
+        return;
+    }
+
+    deadline = g_callout_head->deadline;
+
+    if (deadline <= (now + (CFE_PSP_HRT_Time_t)min_us))
+    {
+        deadline = now + (CFE_PSP_HRT_Time_t)min_us;
+    }
+    else if ((max_us > 0U) && (deadline > (now + (CFE_PSP_HRT_Time_t)max_us)))
+    {
+        deadline = now + (CFE_PSP_HRT_Time_t)max_us;
     }
 
     g_latency_baseline = deadline;
@@ -240,8 +203,18 @@ int32 CFE_PSP_HRT_Init(void)
 
     g_callout_head     = NULL;
     g_latency_baseline = 0;
-    g_latency_actual   = 0;
-    CFE_PSP_HRT_ResetLatencyCounters();
+
+    status = CFE_PSP_Latency_InitDefault(&g_hrt_tick_latency);
+    if (status != CFE_PSP_SUCCESS)
+    {
+        return status;
+    }
+
+    status = CFE_PSP_Latency_InitDefault(&g_hrt_callout_latency);
+    if (status != CFE_PSP_SUCCESS)
+    {
+        return status;
+    }
 
     /* Automatically initialize backend work queue if provided (idempotent). */
     if (g_hrt_backend->WorkQueueInit != NULL)
@@ -285,7 +258,6 @@ int32 CFE_PSP_HRT_Deinit(void)
 
     g_callout_head     = NULL;
     g_latency_baseline = 0;
-    g_latency_actual   = 0;
     g_hrt_initialized  = false;
     return CFE_PSP_SUCCESS;
 }
@@ -426,49 +398,93 @@ void CFE_PSP_HRT_WorkCancel(CFE_PSP_HRT_Work_t *work)
     g_hrt_backend->WorkCancel(work);
 }
 
-CFE_PSP_HRT_LatencyInfo_t CFE_PSP_HRT_GetLatency(uint16 bucket_idx, uint16 counter_idx)
+int32 CFE_PSP_HRT_GetLatencySnapshot(CFE_PSP_HRT_LatencySource_t source,
+                                     CFE_PSP_LatencySnapshot_t  *snapshot)
 {
-    CFE_PSP_HRT_LatencyInfo_t info = {0, 0};
+    CFE_PSP_LatencyHist_t *hist;
+    uintptr_t              state;
+    int32                  status;
 
-    if (bucket_idx < CFE_PSP_HRT_LATENCY_BUCKETS)
+    if (snapshot == NULL)
     {
-        info.bucket = CFE_PSP_HRT_LatencyBuckets[bucket_idx];
+        return CFE_PSP_INVALID_POINTER;
     }
 
-    if (counter_idx <= CFE_PSP_HRT_LATENCY_BUCKETS)
+    hist = hrt_select_latency_hist(source);
+    if (hist == NULL)
     {
-        info.counter = hrt_atomic_load_u32(&CFE_PSP_HRT_LatencyCounters[counter_idx]);
+        return CFE_PSP_ERROR;
     }
 
-    return info;
+    if (g_hrt_backend == NULL)
+    {
+        return CFE_PSP_ERROR_NOT_IMPLEMENTED;
+    }
+
+    if (!g_hrt_initialized)
+    {
+        return CFE_PSP_ERROR;
+    }
+
+    state  = g_hrt_backend->Lock();
+    status = CFE_PSP_Latency_GetSnapshot(hist, snapshot);
+    g_hrt_backend->Unlock(state);
+    return status;
 }
 
-void CFE_PSP_HRT_ResetLatencyCounters(void)
+int32 CFE_PSP_HRT_ResetLatency(CFE_PSP_HRT_LatencySource_t source)
 {
-    uint32 i;
+    CFE_PSP_LatencyHist_t *hist;
+    uintptr_t              state;
+    int32                  status;
 
-    for (i = 0; i <= CFE_PSP_HRT_LATENCY_BUCKETS; ++i)
+    hist = hrt_select_latency_hist(source);
+    if (hist == NULL)
     {
-        hrt_atomic_store_u32(&CFE_PSP_HRT_LatencyCounters[i], 0U);
+        return CFE_PSP_ERROR;
     }
+
+    if (g_hrt_backend == NULL)
+    {
+        return CFE_PSP_ERROR_NOT_IMPLEMENTED;
+    }
+
+    if (!g_hrt_initialized)
+    {
+        return CFE_PSP_ERROR;
+    }
+
+    state  = g_hrt_backend->Lock();
+    status = CFE_PSP_Latency_Reset(hist);
+    g_hrt_backend->Unlock(state);
+    return status;
 }
 
-void CFE_PSP_HRT_GetLatencyCounters(uint32 counts[CFE_PSP_HRT_LATENCY_BUCKETS + 1])
+int32 CFE_PSP_HRT_ResetAllLatency(void)
 {
-    uint32 i;
+    uintptr_t state;
+    int32     s1;
+    int32     s2;
 
-    if (counts == NULL)
+    if (g_hrt_backend == NULL)
     {
-        return;
+        return CFE_PSP_ERROR_NOT_IMPLEMENTED;
     }
 
-    for (i = 0; i <= CFE_PSP_HRT_LATENCY_BUCKETS; ++i)
+    if (!g_hrt_initialized)
     {
-        counts[i] = hrt_atomic_load_u32(&CFE_PSP_HRT_LatencyCounters[i]);
+        return CFE_PSP_ERROR;
     }
+
+    state = g_hrt_backend->Lock();
+    s1    = CFE_PSP_Latency_Reset(&g_hrt_tick_latency);
+    s2    = CFE_PSP_Latency_Reset(&g_hrt_callout_latency);
+    g_hrt_backend->Unlock(state);
+
+    return (s1 == CFE_PSP_SUCCESS) ? s2 : s1;
 }
 
-void CFE_PSP_HRT_TimerCallback(void)
+void CFE_PSP_HRT_TimerCallbackAt(CFE_PSP_HRT_Time_t actual_us)
 {
     uintptr_t state;
 
@@ -479,11 +495,14 @@ void CFE_PSP_HRT_TimerCallback(void)
 
     state = g_hrt_backend->Lock();
 
-    /* Sample actual arrival time and update per-tick latency histogram (matching PX4 hrt_tim_isr). */
-    g_latency_actual = CFE_PSP_GetAbsoluteTime();
-    hrt_latency_update_locked();
+    /* Per-Tick wakeup jitter: only recorded when an active callout deadline was scheduled. */
+    if (g_latency_baseline != 0ULL)
+    {
+        uint64 tick_delta = (actual_us > g_latency_baseline) ? (actual_us - g_latency_baseline) : 0ULL;
+        CFE_PSP_Latency_Record(&g_hrt_tick_latency, tick_delta);
+    }
 
-    /* Invoke all expired callouts (matching PX4 hrt_call_invoke). */
+    /* Invoke all expired callouts (matching PX4 hrt_call_invoke & Zephyr per-callout latency). */
     while (g_callout_head != NULL)
     {
         CFE_PSP_HRT_Call_t   *call = g_callout_head;
@@ -503,12 +522,15 @@ void CFE_PSP_HRT_TimerCallback(void)
         deadline       = call->deadline;
         call->deadline = 0;
 
+        /* Zephyr-aligned Per-Callout dispatch latency (recorded for every dequeued entry). */
+        CFE_PSP_Latency_Record(&g_hrt_callout_latency, now - deadline);
+
         callout = call->callout;
         arg     = call->arg;
 
         if (g_hrt_backend->IsIsrContext)
         {
-            /* ISR backend (STM32/Zephyr): run callout with interrupts enabled. */
+            /* ISR backend (STM32/i.MXRT/Zephyr): run callout with interrupts enabled. */
             g_hrt_backend->Unlock(state);
 
             if (callout != NULL)
@@ -547,4 +569,14 @@ void CFE_PSP_HRT_TimerCallback(void)
     hrt_reschedule_locked();
 
     g_hrt_backend->Unlock(state);
+}
+
+void CFE_PSP_HRT_TimerCallback(void)
+{
+    if (g_hrt_backend == NULL)
+    {
+        return;
+    }
+
+    CFE_PSP_HRT_TimerCallbackAt(CFE_PSP_GetAbsoluteTime());
 }

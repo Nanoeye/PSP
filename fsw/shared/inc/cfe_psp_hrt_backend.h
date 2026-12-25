@@ -62,8 +62,17 @@ typedef struct
 int32 CFE_PSP_HRT_RegisterBackend(const CFE_PSP_HRT_Backend_t *backend);
 
 /**
- * @brief Execute one HRT timer tick: update per-tick latency histogram, invoke
- *        all expired callouts, and reschedule the next deadline.
+ * @brief Execute one HRT timer tick using an arrival timestamp captured at ISR/wakeup entry.
+ *
+ * Updates the Per-Tick wakeup latency histogram (for active scheduled deadlines) and
+ * Per-Callout dispatch latency histogram, invokes all expired callouts, and reschedules
+ * the next deadline.
+ */
+void CFE_PSP_HRT_TimerCallbackAt(CFE_PSP_HRT_Time_t actual_us);
+
+/**
+ * @brief Convenience wrapper that samples CFE_PSP_GetAbsoluteTime() at entry and invokes
+ *        CFE_PSP_HRT_TimerCallbackAt().
  */
 void CFE_PSP_HRT_TimerCallback(void);
 
