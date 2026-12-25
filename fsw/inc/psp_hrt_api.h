@@ -38,6 +38,8 @@
 #include "psp_error.h"
 #include "psp_queue_api.h"
 #include "psp_latency_api.h"
+#include "psp_timertick_api.h"
+#include "psp_simtime_api.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -94,7 +96,52 @@ int32 PSP_HRT_Init(void);
 
 /*--------------------------------------------------------------------------------------*/
 /**
- * @brief Store the current absolute monotonic time into @p time
+ * @brief Read the active HRT business clock in microseconds
+ *
+ * Returns virtual simulation time via PSP_SimTime_Get() when compiled with
+ * ENABLE_LOCKSTEP_SCHEDULER; otherwise returns the monotonic host clock via
+ * PSP_GetAbsoluteTime().
+ *
+ * @sa PSP_GetAbsoluteTime()
+ * @sa PSP_SimTime_Get()
+ *
+ * @return Current HRT time in microseconds
+ */
+static inline PSP_HRT_Time_t PSP_HRT_GetAbsoluteTime(void)
+{
+#if defined(ENABLE_LOCKSTEP_SCHEDULER)
+    return PSP_SimTime_Get();
+#else
+    return PSP_GetAbsoluteTime();
+#endif
+}
+
+/*--------------------------------------------------------------------------------------*/
+/**
+ * @brief Compute elapsed microseconds since @p then in the active HRT clock domain
+ *
+ * @param[in] then Pointer to a previous HRT timestamp in microseconds
+ *
+ * @return Elapsed time in microseconds, or zero if @p then is NULL or in the future
+ */
+static inline PSP_HRT_Time_t PSP_HRT_GetElapsedTime(const PSP_HRT_Time_t *then)
+{
+    PSP_HRT_Time_t past;
+    PSP_HRT_Time_t now;
+
+    if (then == NULL)
+    {
+        return 0ULL;
+    }
+
+    past = *then;
+    now  = PSP_HRT_GetAbsoluteTime();
+    return (now >= past) ? (now - past) : 0ULL;
+}
+
+/*--------------------------------------------------------------------------------------*/
+/**
+ * @brief Store the current absolute HRT time into @p time
  *
  * @param[out] time Destination timestamp pointer (ignored if NULL)
  */

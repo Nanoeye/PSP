@@ -20,6 +20,7 @@ set(PSP_SHARED_SRCLIST
     src/psp_memutils.c
     src/psp_module.c
     src/psp_queue.c
+    src/psp_simtime.c
     src/psp_version.c
 )
 
